@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {clearSession, readSession, saveSession} from '../services/secureSessionService';
 import * as AuthService from '../services/AuthService';
-import {setUnauthorizedHandler} from '../services/apiClient';
+import {setUnauthorizedHandler} from '../common/api';
 import {removeItem} from '../services/storageService';
 import {STORAGE_KEYS} from '../constants/storageKeys';
 
