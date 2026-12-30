@@ -4,15 +4,11 @@ import Geolocation from '@react-native-community/geolocation';
 
 const requestAndroidLocationPermission = async () => {
   if (Platform.OS !== 'android') return true;
-  const permission = PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION;
-  if (await PermissionsAndroid.check(permission)) return true;
-  const result = await PermissionsAndroid.request(permission, {
-    title: 'Allow location access',
-    message: 'Your location coordinates are included with registration and login to associate this mobile session with its machine.',
-    buttonPositive: 'Allow',
-    buttonNegative: 'Not now',
-  });
-  return result === PermissionsAndroid.RESULTS.GRANTED;
+  const fine = PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION;
+  const coarse = PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION;
+  if (await PermissionsAndroid.check(fine) || await PermissionsAndroid.check(coarse)) return true;
+  const result = await PermissionsAndroid.requestMultiple([coarse, fine]);
+  return result[fine] === PermissionsAndroid.RESULTS.GRANTED || result[coarse] === PermissionsAndroid.RESULTS.GRANTED;
 };
 
 const getPosition = () => new Promise((resolve, reject) => {
