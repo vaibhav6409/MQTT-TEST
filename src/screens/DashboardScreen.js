@@ -13,7 +13,7 @@ import {buildMotorCommand, GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED, MOTOR_COMMANDS} 
 const METRICS = [['RYV', 'R-Y phase voltage'], ['YBV', 'Y-B phase voltage'], ['BRV', 'B-R phase voltage'], ['RC', 'R phase current'], ['YC', 'Y phase current'], ['BC', 'B phase current'], ['BATV', 'Battery voltage'], ['SIGP', 'Signal strength']];
 const displayValue = value => value == null ? '—' : String(value);
 
-const DashboardScreen = ({session, onLogout, onMembers, onMachineDetails, onMachineSettings, onProfile}) => {
+const DashboardScreen = ({session, onLogout, onMembers, onMachineDetails, onMachineSettings, onProfile, onSettings}) => {
   const [connection, setConnection] = useState('DISCONNECTED');
   const [events, setEvents] = useState([]);
   const [error, setError] = useState('');
@@ -88,6 +88,7 @@ const DashboardScreen = ({session, onLogout, onMembers, onMachineDetails, onMach
         <AppButton title="Machine details" variant="outline" onPress={onMachineDetails} style={styles.navAction} />
         {canManageMembers(session.association) ? <AppButton title="User Management" variant="outline" onPress={onMembers} style={styles.navAction} /> : null}
         <AppButton title="Profile" variant="outline" onPress={onProfile} style={styles.navAction} />
+        {onSettings ? <AppButton title="Settings" variant="outline" onPress={onSettings} style={styles.navAction} /> : null}
       </View>
       {!liveAllowed ? <AppEmptyState title="Read access disabled" description="Ask the MAIN user to enable read permission for this association." /> : <>
         <View style={styles.sectionHeading}><AppText size="lg" weight="heavy">Live telemetry</AppText><AppText size="xs" weight="bold" color={telemetry?.mock || USE_MOCK_DATA ? colors.warning : colors.success}>{telemetry?.mock || USE_MOCK_DATA ? 'DEMO DATA' : 'LIVE DATA'}</AppText></View>

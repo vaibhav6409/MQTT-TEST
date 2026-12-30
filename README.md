@@ -40,3 +40,21 @@ npm test -- --runInBand
 npm run lint
 cd android && ./gradlew assembleDebug
 ```
+
+## Application architecture
+
+The app entry point is intentionally small:
+- `App.js`: safe-area provider and navigator only.
+- `src/navigation/AppNavigator.js`: startup flow, permission gate, auth routes and authenticated screen routing.
+- `src/screens/SplashScreen.js`: branded in-app loading/restore screen.
+- `src/screens/Auth/LoginScreen.js` and `RegisterScreen.js`: separate forms and validation.
+- `src/components/common/`: reusable text, input, button, card, brand, screen and loader components.
+- `src/theme/typography.js`: central font family, font weight, font size and line-height tokens.
+
+## Typography rule
+
+Use `AppText` instead of raw React Native `Text`, and `AppTextInput` instead of raw `TextInput`. Both shared components apply the central typography defaults. Inputs also accept explicit `fontSize` and `fontFamily`; the login and registration screens pass both explicitly. For any new UI, use the shared components and typography tokens rather than screen-specific font values.
+
+## Location permission lifecycle
+
+The app requests foreground location permission during startup before showing authentication. Login and registration obtain a fresh foreground coordinate fix immediately before their API request. No background location permission or tracking is used. If permission is denied or device location is disabled, the user sees an actionable message and can retry. Location values are not stored in local preferences.
