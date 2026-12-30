@@ -212,3 +212,31 @@ This implementation follows the user's final identity and dashboard requirements
 - **Validation:** `npx jest --runInBand` passed (5 suites, 30 tests). `npm run lint` passed with 0 errors and one existing warning in inactive `App copy.js`. `android/gradlew.bat assembleDebug` succeeded. `git diff --check` passed (Git emitted only existing line-ending conversion notices). The test suite emits an expected storage parse warning in the malformed-storage recovery case.
 - **Changed files:** `App.js`; `src/hooks/useAuth.js`; `src/utils/mobileNumber.js`; `src/services/AuthService.js`; `src/repositories/AuthRepository.js`; `src/services/MemberService.js`; `src/repositories/MemberRepository.js`; `src/screens/Members/MemberManagementScreen.js`; `src/screens/Profile/ProfileScreen.js`; `src/screens/DashboardScreen.js`; `src/components/common/AppText.js`; `src/components/common/AppTextInput.js`; `src/components/common/AppModal.js`; `src/theme/typography.js`; `src/theme/colors.js`; `__tests__/mobileNumber.test.js`; `__tests__/AuthSession.test.js`; `__tests__/DashboardCommands.test.js`; `DEVELOPMENT_PROGRESS.md`.
 - **Next task:** complete a focused on-device registration and MAIN member add/edit/remove review across a compact Android layout, then continue only after firmware/API confirmation items in `GSM_PROTOCOL_CONFIRMATION.md` are answered.
+
+
+# Setup / integration update — 2026-12-30
+
+## Completed on branch setup/gsm-auth-location
+- Login and registration API requests omit user password and send mobileNumber, gsmImeiNumber, latitude, longitude, locationAccuracy and locationCapturedAt.
+- Added one-time foreground location acquisition with Android permission request and device location-services check.
+- Added Android coarse/fine location permissions and iOS When-In-Use purpose text.
+- Added a passwordless Postman proposal and MQTT_API_CONTRACT.md with request/response expectations and unresolved .NET questions.
+- Removed example API host fallbacks. Live requests fail with API_BASE_URL_MISSING until APP_API_URL is configured.
+- Mock mode defaults to DEV only; UAT/PROD defaults to live mode. Babel build-time handling respects explicit USE_MOCK_DATA=true/false.
+- Updated README with Node/Java/native install and environment setup.
+- Added automated auth request tests for coordinates, password omission and coordinate validation.
+- Preserved existing MAIN/SUB, member management, permissions, telemetry parsing and fail-closed live MQTT command gate.
+
+## Validation limitation
+Edits were made through GitHub file operations. A local checkout/build/test run was not available in this session; do not treat tests as passed. Run npm ci, npm test -- --runInBand, npm run lint, Android assembleDebug, and iOS pod install/build after checkout. The package-lock root dependency list was synchronized, but full transitive dependency resolution should be checked with npm install if npm reports a lock mismatch.
+
+## API decisions still required
+- Confirm exact GSM identifier request key. gsmImeiNumber is a client-side proposal; the existing Postman request does not define it.
+- Confirm whether coordinates are required on both register and login, and the server privacy/retention policy.
+- Confirm OTP/device verification because the project scope leaves authentication/verification subject to agreement. Mobile number plus IMEI alone must not be treated as proof of identity.
+- Confirm successful response schema: user, machine, association with role/clientIdentity/permissions, accessToken, refreshToken and expiresAt.
+- Confirm actual DEV/UAT/PROD base URLs and whether /api or /api/v1 belongs in APP_API_URL.
+- Confirm token lifecycle and stable API error formats.
+
+## Protocol items retained as blocked
+The supplied C file has ambiguous topic families, symbolic numeric enum constants and partial/inconsistent command examples. Live publishing remains disabled until final topic/ACLs, FunctionName and ClintID numeric IDs, acknowledgement correlation, telemetry motor-state field, QoS and retained-message policy are confirmed by firmware/broker owners.
