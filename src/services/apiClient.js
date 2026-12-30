@@ -25,6 +25,7 @@ export const setUnauthorizedHandler = handler => { unauthorizedHandler = handler
 
 export const createApiClient = ({baseUrl = API_BASE_URL, getToken = async () => null, fetchImpl = fetch, onUnauthorized} = {}) => ({
   async request(path, {method = 'GET', body, headers = {}, signal} = {}) {
+    if (!baseUrl) throw new ApiError(0, 'API_BASE_URL_MISSING', 'Configure APP_API_URL before using the live API.');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
     const abortRequest = () => controller.abort();
