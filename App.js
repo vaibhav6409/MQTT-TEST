@@ -20,23 +20,26 @@ const AuthScreen = ({mode, onMode, onSubmit, busy, error, clearError}) => {
   const [gsmNumber,setGsmNumber]=useState('');
   const [mobileError,setMobileError]=useState('');
   const [gsmError,setGsmError]=useState('');
+  const [locationError,setLocationError]=useState('');
   const registerMode=mode==='register';
   const submit=async()=>{
     clearError();
+    setLocationError('');
     const validation=validateMobileNumber(mobile);
     if(!validation.valid){setMobileError(validation.message);return;}
     if(gsmNumber.trim().length<3){setGsmError('Enter a valid GSM IMEI number.');return;}
     setMobileError('');setGsmError('');
+    let location;
     try {
-      const location=await getRegistrationLocation();
+      location=await getRegistrationLocation();
+    } catch(e) {
+      setLocationError(e?.message || 'Unable to get your location. Enable location permission and try again.');
+      return;
+    }
+    try {
       await onSubmit({mobile:validation.value,gsmNumber:gsmNumber.trim(),location});
     } catch(e) {
-      const locationError = ['LOCATION_PERMISSION_DENIED','LOCATION_SERVICES_DISABLED','LOCATION_REQUIRED'].includes(e?.code);
-      if (locationError) {
-        // Bubble into the shared auth error UI; do not submit without coordinates.
-        throw e;
-      }
-      throw e;
+      // Parent displays the API/authentication error in the shared error surface.
     }
   };
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.flex}>
@@ -53,9 +56,10 @@ const AuthScreen = ({mode, onMode, onSubmit, busy, error, clearError}) => {
         <AppText size="xs" color={colors.textSecondary} style={styles.mobileHint}>India only · 10 digits · starts with 6–9</AppText>
         <AppTextInput label="GSM IMEI number" value={gsmNumber} onChangeText={value=>{setGsmNumber(value);setGsmError('');}} placeholder="15-digit IMEI number or GSM ID" autoCapitalize="characters" error={gsmError} style={styles.formField}/>
         <AppText size="xs" color={colors.textSecondary}>Your current location will be requested once when you continue.</AppText>
+        {locationError?<AppError message={locationError}/>:null}
         {error?<AppError message={error}/>:null}
         <AppButton title={registerMode?'Create account':'Sign in'} loading={busy} onPress={submit} style={styles.submitButton}/>
-        <AppButton variant="outline" title={registerMode?'I already have an account':'Register with a GSM'} onPress={()=>{clearError();setMobileError('');setGsmError('');onMode(registerMode?'login':'register');}} style={styles.modeButton}/>
+        <AppButton variant="outline" title={registerMode?'I already have an account':'Register with a GSM'} onPress={()=>{clearError();setLocationError('');setMobileError('');setGsmError('');onMode(registerMode?'login':'register');}} style={styles.modeButton}/>
       </AppCard>
       <AppText size="xs" color={colors.textMuted} align="center" style={styles.demoHint}>Demo accounts: 9000000001 / GSM-1001 (MAIN) · 9000000002 / GSM-1001 (SUB)</AppText>
     </ScrollView>
