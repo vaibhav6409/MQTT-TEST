@@ -1,4 +1,5 @@
 import {PermissionsAndroid, Platform} from 'react-native';
+import Geolocation from '@react-native-community/geolocation';
 import DeviceInfo from 'react-native-device-info';
 
 const requestAndroidLocationPermission = async () => {
@@ -11,7 +12,7 @@ const requestAndroidLocationPermission = async () => {
 };
 
 const getPosition = () => new Promise((resolve, reject) => {
-  const geolocation = global.navigator?.geolocation;
+  const geolocation = Geolocation;
   if (!geolocation?.getCurrentPosition) {
     reject(new Error('Location services are not available on this device.'));
     return;
