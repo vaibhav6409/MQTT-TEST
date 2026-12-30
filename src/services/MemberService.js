@@ -1,5 +1,5 @@
 import {USE_MOCK_DATA} from '../config/appConfig';
-import apiClient from './apiClient';
+import apiClient from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
 import * as Mock from '../repositories/MemberRepository';
 import {canManageMembers, requirePermission} from '../utils/permissions';
