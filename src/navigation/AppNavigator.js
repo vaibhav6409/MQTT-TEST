@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import {BackHandler} from 'react-native';
-import {AppLoader} from '../components/common';
 import {useAuth} from '../hooks/useAuth';
 import * as MQTTService from '../repositories/MQTTRepository';
 import DashboardScreen from '../screens/DashboardScreen';
