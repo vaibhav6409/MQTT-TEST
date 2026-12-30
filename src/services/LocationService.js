@@ -7,34 +7,47 @@ const requestAndroidLocationPermission = async () => {
   const fine = PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION;
   const coarse = PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION;
   if (await PermissionsAndroid.check(fine) || await PermissionsAndroid.check(coarse)) return true;
-  const result = await PermissionsAndroid.requestMultiple([coarse, fine]);
+  const result = await PermissionsAndroid.requestMultiple([coarse, fine], {
+    title: 'Allow location access',
+    message: 'Location is used to associate this mobile session with your GSM machine.',
+    buttonPositive: 'Continue',
+    buttonNegative: 'Not now',
+  });
   return result[fine] === PermissionsAndroid.RESULTS.GRANTED || result[coarse] === PermissionsAndroid.RESULTS.GRANTED;
 };
 
+export const requestLocationPermission = async () => {
+  const granted = await requestAndroidLocationPermission();
+  if (!granted) throw Object.assign(new Error('Location permission is required. Allow location access in Settings to continue.'), {code: 'LOCATION_PERMISSION_DENIED'});
+  if (Platform.OS === 'ios') {
+    if (typeof Geolocation.requestAuthorization === 'function') Geolocation.requestAuthorization();
+    else await getPosition();
+  }
+  const enabled = await DeviceInfo.isLocationEnabled().catch(() => true);
+  if (!enabled) throw Object.assign(new Error('Turn on device location and try again.'), {code: 'LOCATION_SERVICES_DISABLED'});
+  return true;
+};
+
 const getPosition = () => new Promise((resolve, reject) => {
-  const geolocation = Geolocation;
-  if (!geolocation?.getCurrentPosition) {
+  if (!Geolocation?.getCurrentPosition) {
     reject(new Error('Location services are not available on this device.'));
     return;
   }
-  geolocation.getCurrentPosition(
+  Geolocation.getCurrentPosition(
     position => resolve({
       latitude: position.coords.latitude,
       longitude: position.coords.longitude,
       accuracy: Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null,
       capturedAt: new Date(position.timestamp || Date.now()).toISOString(),
     }),
-    error => reject(new Error(error?.message || 'Unable to get your current location.')),
+    error => reject(Object.assign(new Error(error?.message || 'Unable to get your current location.'), {code: 'LOCATION_UNAVAILABLE'})),
     {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000},
   );
 });
 
-export const getRegistrationLocation = async () => {
-  const granted = await requestAndroidLocationPermission();
-  if (!granted) throw Object.assign(new Error('Location permission is required to continue. Enable location permission and try again.'), {code: 'LOCATION_PERMISSION_DENIED'});
-  const enabled = await DeviceInfo.isLocationEnabled().catch(() => true);
-  if (!enabled) throw Object.assign(new Error('Turn on device location and try again.'), {code: 'LOCATION_SERVICES_DISABLED'});
+export const getRegistrationLocation = async ({permissionOnly = false} = {}) => {
+  await requestLocationPermission();
+  if (permissionOnly) return null;
   return getPosition();
 };
-
-export default {getRegistrationLocation};
+export default {requestLocationPermission, getRegistrationLocation};
