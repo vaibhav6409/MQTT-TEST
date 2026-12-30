@@ -1,17 +1,40 @@
-import {USE_MOCK_DATA} from '../config/appConfig';
-import apiClient from '../common/api';
+import {apiCall} from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
-import * as Mock from '../repositories/MemberRepository';
 import {canManageMembers, requirePermission} from '../utils/permissions';
 import {validateMobileNumber} from '../utils/mobileNumber';
-import {showToast} from '../common/toast';
 
-const withSuccessToast = (request, message) => Promise.resolve(request).then(result => {showToast.success(message); return result;});
+const authorize = actor =>
+  requirePermission(canManageMembers(actor), 'Only the MAIN user can manage members for this GSM.');
 
-const authorize = actor => requirePermission(canManageMembers(actor), 'Only the MAIN user can manage members for this GSM.');
+export const listMembers = ({gsmId, actor}) => {
+  authorize(actor);
+  return apiCall(apiEndpoints.machines.members(gsmId));
+};
 
-export const listMembers = input => {authorize(input.actor); return USE_MOCK_DATA ? Mock.listMembers(input) : apiClient.request(apiEndpoints.machines.members(input.gsmId));};
-export const addMember = input => {authorize(input.actor); const mobile = validateMobileNumber(input.mobile); if (!mobile.valid) throw new Error(mobile.message); return withSuccessToast(USE_MOCK_DATA ? Mock.addMember({...input, mobile: mobile.value}) : apiClient.request(apiEndpoints.machines.members(input.gsmId), {method: 'POST', body: {mobile: mobile.value}}), 'Member added successfully');};
-export const updateMember = input => {authorize(input.actor); const changes = {...input.changes}; if (Object.prototype.hasOwnProperty.call(changes, 'mobile')) {const mobile = validateMobileNumber(changes.mobile); if (!mobile.valid) throw new Error(mobile.message); changes.mobile = mobile.value;} return withSuccessToast(USE_MOCK_DATA ? Mock.updateMember({...input, changes}) : apiClient.request(apiEndpoints.members.byId(input.memberId), {method: 'PUT', body: changes}), 'Member details updated');};
-export const removeMember = input => {authorize(input.actor); return withSuccessToast(USE_MOCK_DATA ? Mock.removeMember(input) : apiClient.request(apiEndpoints.members.byId(input.memberId), {method: 'DELETE'}), 'Member removed from this GSM');};
+export const addMember = ({gsmId, mobile, actor}) => {
+  authorize(actor);
+  const result = validateMobileNumber(mobile);
+  if (!result.valid) throw new Error(result.message);
+  return apiCall(apiEndpoints.machines.members(gsmId), {
+    method: 'POST',
+    body: {mobile: result.value},
+  });
+};
+
+export const updateMember = ({memberId, changes, actor}) => {
+  authorize(actor);
+  const body = {...changes};
+  if (Object.prototype.hasOwnProperty.call(body, 'mobile')) {
+    const result = validateMobileNumber(body.mobile);
+    if (!result.valid) throw new Error(result.message);
+    body.mobile = result.value;
+  }
+  return apiCall(apiEndpoints.members.byId(memberId), {method: 'PUT', body});
+};
+
+export const removeMember = ({memberId, actor}) => {
+  authorize(actor);
+  return apiCall(apiEndpoints.members.byId(memberId), {method: 'DELETE'});
+};
+
 export default {listMembers, addMember, updateMember, removeMember};
