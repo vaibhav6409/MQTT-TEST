@@ -267,3 +267,18 @@ This work was committed using GitHub file operations. No local checkout, npm ins
 
 ## MQTT firmware/broker blockers
 The supplied C source has multiple candidate topic structures, symbolic function/client IDs and incomplete sample payloads. Live command publishing remains disabled until final topics and ACLs, numeric FunctionName and ClintID, command/ack correlation, authoritative motor-state telemetry key, QoS and retained-message policy are confirmed.
+
+
+## UI architecture and auth flow update — 2026-12-30
+- Reduced App.js to the SafeAreaProvider + AppNavigator app shell.
+- Added dedicated AppNavigator, startup splash, login and registration screens.
+- Added shared AppScreen and AppBrand components and exported them through common components.
+- Added startup foreground location permission request; a fresh coordinate fix is acquired only on login/register submit. No background location access is requested.
+- Centralized AppText font family/font size and made AppTextInput accept explicit fontFamily/fontSize with typography defaults. Auth screens pass both explicitly.
+- Added form-level validation for Indian mobile number and GSM identifier, inline errors, disabled submit during requests, and loading state on API calls.
+- Updated Android and iOS native launch screen branding and added authentication form validation tests.
+- Added Settings entry point in the dashboard navigation actions.
+- Updated README with architecture, typography and permission lifecycle.
+
+## Validation
+GitHub source edits only; no local npm install, Jest, lint, Android build, iOS build or device permission test has been run. Confirm package-lock with npm install/npm ci and run all native checks after checkout.
