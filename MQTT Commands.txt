@@ -1,0 +1,34 @@
+https://mosquitto.org/download/
+download & install mosquitto
+
+to open folder 
+cd "C:\Program Files\Mosquitto"
+
+
+run Mosquito 
+mosquitto.exe -c mqtt.conf -v
+
+to stop mosquitto
+net stop mosquitto
+
+
+create notepad file as name mqtt.conf 
+notepad mqtt.conf
+
+and data 
+listener 1883
+allow_anonymous true
+
+
+to rename file if it .txt
+ren mqtt.conf.txt mqtt.conf
+
+
+
+For Subscriber 
+mosquitto_sub.exe -h 127.0.0.1 -p 1883 -t vehicle/car001/speed -v
+
+For Published 
+mosquitto_pub.exe -h 127.0.0.1 -p 1883 -t vehicle/car001/speed -m "65"
+
+

@@ -1,0 +1,25 @@
+const colors = {
+  background: '#F5F7FA',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F3F4F6',
+  text: '#111827',
+  textSecondary: '#64748B',
+  textMuted: '#64748B',
+  primary: '#1D4ED8',
+  primaryDark: '#1E40AF',
+  secondary: '#374151',
+  border: '#E5E7EB',
+  success: '#15803D',
+  successBackground: '#DCFCE7',
+  warning: '#B45309',
+  warningBackground: '#FEF3C7',
+  error: '#B91C1C',
+  errorBackground: '#FEF2F2',
+  disabled: '#6B7280',
+  disabledBackground: '#E5E7EB',
+  white: '#FFFFFF',
+  black: '#000000',
+  overlay: '#00000066',
+};
+
+export default colors;
