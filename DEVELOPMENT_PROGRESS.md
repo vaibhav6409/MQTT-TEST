@@ -240,3 +240,30 @@ Edits were made through GitHub file operations. A local checkout/build/test run 
 
 ## Protocol items retained as blocked
 The supplied C file has ambiguous topic families, symbolic numeric enum constants and partial/inconsistent command examples. Live publishing remains disabled until final topic/ACLs, FunctionName and ClintID numeric IDs, acknowledgement correlation, telemetry motor-state field, QoS and retained-message policy are confirmed by firmware/broker owners.
+
+# Setup / integration update — 2026-12-30
+
+## Completed on branch setup/gsm-auth-location
+- Updated mobile login and registration request handling to use mobile number + GSM IMEI/GSM ID instead of password fields.
+- Added a one-time, foreground location acquisition step before submitting authentication; sends latitude, longitude, accuracy and capture timestamp.
+- Added Android coarse/fine location permission declarations and iOS location usage purpose text.
+- Added a passwordless Postman request proposal and MQTT_API_CONTRACT.md documenting request/response expectations and open questions.
+- Removed fake API host defaults; live requests fail with API_BASE_URL_MISSING until APP_API_URL is supplied.
+- Mock mode defaults to DEV only; UAT/PROD defaults to live mode unless USE_MOCK_DATA is explicitly enabled.
+- Updated README installation and DEV/UAT/PROD build setup.
+- Added tests for live auth request payloads, password omission and coordinate validation.
+- Existing MAIN/SUB, member cap, permission separation, MQTT service and fail-closed live command gate remain in place.
+
+## Validation status
+This work was committed using GitHub file operations. No local checkout, npm install, Jest, lint, Android Gradle build, iOS pod install or physical-device location test was run in this session. Do not treat these tests/builds as passed. The location provider is currently isolated through React Native's navigator geolocation provider; the installed native provider implementation and Android/iOS runtime permission prompt must be verified on an actual build. If the target React Native runtime does not expose navigator.geolocation, add and install the community geolocation native package and regenerate package-lock via npm install.
+
+## API confirmation still required
+- Confirm REST GSM field name: gsmImeiNumber is a proposed client property; Postman does not define it.
+- Confirm whether coordinates are required on register and login, and document purpose/retention.
+- Confirm OTP or device verification. The scope leaves verification method subject to agreement; mobile number + IMEI alone is not sufficient proof of ownership.
+- Confirm response schema: user, machine, association with role/clientIdentity/permissions, accessToken, refreshToken, expiresAt.
+- Confirm real DEV/UAT/PROD hosts and /api versus /api/v1 base prefix.
+- Confirm refresh-token expiry/rotation and business error codes.
+
+## MQTT firmware/broker blockers
+The supplied C source has multiple candidate topic structures, symbolic function/client IDs and incomplete sample payloads. Live command publishing remains disabled until final topics and ACLs, numeric FunctionName and ClintID, command/ack correlation, authoritative motor-state telemetry key, QoS and retained-message policy are confirmed.
