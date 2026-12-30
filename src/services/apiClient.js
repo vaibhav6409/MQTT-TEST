@@ -24,7 +24,7 @@ let unauthorizedHandler;
 export const setUnauthorizedHandler = handler => { unauthorizedHandler = handler; };
 
 export const createApiClient = ({baseUrl = API_BASE_URL, getToken = async () => null, fetchImpl = fetch, onUnauthorized} = {}) => ({
-  async request(path, {method = 'GET', body, headers = {}, signal} = {}) {
+  async request(path, {method = 'GET', body, headers = {}, signal, skipAuth = false} = {}) {
     if (!baseUrl) throw new ApiError(0, 'API_BASE_URL_MISSING', 'Configure APP_API_URL before using the live API.');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
@@ -33,7 +33,7 @@ export const createApiClient = ({baseUrl = API_BASE_URL, getToken = async () => 
     else signal?.addEventListener('abort', abortRequest, {once: true});
     const requestId = `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     try {
-      const token = await getToken();
+      const token = skipAuth ? null : await getToken();
       const response = await fetchImpl(`${baseUrl}${path}`, {
         method,
         headers: {
