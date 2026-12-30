@@ -9,6 +9,7 @@ const validate = ({mobile, gsmNumber, location}) => {
   const normalizedGsm = String(gsmNumber || '').trim();
   if (!mobileValidation.valid) throw new Error(mobileValidation.message);
   if (!/^[A-Za-z0-9-]{3,32}$/.test(normalizedGsm)) throw new Error('Enter a valid GSM IMEI or GSM ID.');
+  if (USE_MOCK_DATA) return {mobile: mobileValidation.value, gsmNumber: normalizedGsm};
   if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) throw Object.assign(new Error('Current location is required. Enable location permission and try again.'), {code: 'LOCATION_REQUIRED'});
   if (location.latitude < -90 || location.latitude > 90 || location.longitude < -180 || location.longitude > 180) throw Object.assign(new Error('The device returned invalid location coordinates.'), {code: 'LOCATION_INVALID'});
   return {mobileNumber: mobileValidation.value, gsmImeiNumber: normalizedGsm, latitude: location.latitude, longitude: location.longitude, locationAccuracy: location.accuracy ?? null, locationCapturedAt: location.capturedAt || new Date().toISOString()};
@@ -20,12 +21,12 @@ const normalizeResponse = result => {
 };
 export const login = async credentials => {
   const data = validate(credentials);
-  if (USE_MOCK_DATA) return MockAuthRepository.login({mobile: data.mobileNumber, gsmNumber: data.gsmImeiNumber});
+  if (USE_MOCK_DATA) return MockAuthRepository.login(data);
   return normalizeResponse(await apiClient.request(apiEndpoints.auth.login, {method: 'POST', body: data}));
 };
 export const register = async credentials => {
   const data = validate(credentials);
-  if (USE_MOCK_DATA) return MockAuthRepository.register({mobile: data.mobileNumber, gsmNumber: data.gsmImeiNumber});
+  if (USE_MOCK_DATA) return MockAuthRepository.register(data);
   return normalizeResponse(await apiClient.request(apiEndpoints.auth.register, {method: 'POST', body: data}));
 };
 export const refreshSession = async session => {
