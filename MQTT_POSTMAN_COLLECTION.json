@@ -20,7 +20,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"gsmImeiNumber\": \"{{gsmImeiNumber}}\",\n  \"latitude\": \"{{latitude}}\",\n  \"longitude\": \"{{longitude}}\",\n  \"locationAccuracy\": \"{{locationAccuracy}}\",\n  \"locationCapturedAt\": \"{{locationCapturedAt}}\"\n}",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"gsmImeiNumber\": \"{{gsmImeiNumber}}\",\n  \"latitude\": {{latitude}},\n  \"longitude\": {{longitude}},\n  \"locationAccuracy\": {{locationAccuracy}},\n  \"locationCapturedAt\": \"{{locationCapturedAt}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -52,7 +52,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"gsmImeiNumber\": \"{{gsmImeiNumber}}\",\n  \"latitude\": \"{{latitude}}\",\n  \"longitude\": \"{{longitude}}\",\n  \"locationAccuracy\": \"{{locationAccuracy}}\",\n  \"locationCapturedAt\": \"{{locationCapturedAt}}\"\n}",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"gsmImeiNumber\": \"{{gsmImeiNumber}}\",\n  \"latitude\": {{latitude}},\n  \"longitude\": {{longitude}},\n  \"locationAccuracy\": {{locationAccuracy}},\n  \"locationCapturedAt\": \"{{locationCapturedAt}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
