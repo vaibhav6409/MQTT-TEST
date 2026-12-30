@@ -48,12 +48,15 @@ The app entry point is intentionally small:
 - `src/navigation/AppNavigator.js`: startup flow, permission gate, auth routes and authenticated screen routing.
 - `src/screens/SplashScreen.js`: branded in-app loading/restore screen.
 - `src/screens/Auth/LoginScreen.js` and `RegisterScreen.js`: separate forms and validation.
-- `src/components/common/`: reusable text, input, button, card, brand, screen and loader components.
+- `src/components/common/`: reusable text, input, button, card, brand, screen, loader and toast components.
+- `src/common/api/`: shared API request entry point used by feature services.
+- `src/common/toast.js`: centralized success, error and info toast helpers.
+- `react-native-responsive-screen`: percentage-based responsive sizing used by the shared responsive helpers.
 - `src/theme/typography.js`: central font family, font weight, font size and line-height tokens.
 
 ## Typography rule
 
-Use `AppText` instead of raw React Native `Text`, and `AppTextInput` instead of raw `TextInput`. Both shared components apply the central typography defaults. Inputs also accept explicit `fontSize` and `fontFamily`; the login and registration screens pass both explicitly. For any new UI, use the shared components and typography tokens rather than screen-specific font values.
+Use `AppText` instead of raw React Native `Text`, and `AppTextInput` instead of raw `TextInput`. Use `showToast.success/error/info` from `src/common/toast.js` for action feedback. Feature services should use the common API entry point in `src/common/api/` rather than calling `fetch` directly. Both shared components apply the central typography defaults. Inputs also accept explicit `fontSize` and `fontFamily`; the login and registration screens pass both explicitly. For any new UI, use the shared components and typography tokens rather than screen-specific font values.
 
 ## Location permission lifecycle
 

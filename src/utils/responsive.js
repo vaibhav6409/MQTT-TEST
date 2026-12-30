@@ -1,13 +1,20 @@
 import {Dimensions, PixelRatio} from 'react-native';
+import {widthPercentageToDP, heightPercentageToDP} from 'react-native-responsive-screen';
 
-// Design reference is 375 x 812 logical points. Clamp scaling to keep layouts
-// usable on compact Android phones and avoid excessive growth on tablets.
+// Percentage-based sizing uses the requested responsive-screen package. The
+// existing design tokens remain clamped so very small/large devices stay usable.
 const REFERENCE_WIDTH = 375;
 const REFERENCE_HEIGHT = 812;
 const clamp = value => Math.max(0.85, Math.min(value, 1.2));
-
-export const wp = value => value * clamp(Dimensions.get('window').width / REFERENCE_WIDTH);
-export const hp = value => value * clamp(Dimensions.get('window').height / REFERENCE_HEIGHT);
+const toPercent = (value, base) => `${(value / base) * 100}%`;
+export const wp = value => {
+  const scaled = widthPercentageToDP(toPercent(value, REFERENCE_WIDTH));
+  return Math.min(value * 1.2, Math.max(value * 0.85, scaled));
+};
+export const hp = value => {
+  const scaled = heightPercentageToDP(toPercent(value, REFERENCE_HEIGHT));
+  return Math.min(value * 1.2, Math.max(value * 0.85, scaled));
+};
 export const normalizeFont = value => PixelRatio.roundToNearestPixel(value * clamp(Dimensions.get('window').width / REFERENCE_WIDTH));
 export const isSmallDevice = () => Dimensions.get('window').width < 360 || Dimensions.get('window').height < 700;
 export const getDeviceSize = () => {
