@@ -6,7 +6,7 @@ import {colors, typography} from '../../theme';
 import {hp, wp} from '../../utils/responsive';
 import {sanitizeMobileNumberInput, validateMobileNumber} from '../../utils/mobileNumber';
 
-const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady}) => {
+const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, locationError}) => {
   const [mobile, setMobile] = useState('');
   const [gsm, setGsm] = useState('');
   const [errors, setErrors] = useState({});
@@ -32,7 +32,7 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady}) => {
           <View style={styles.cardHeading}><View style={styles.headingCopy}><AppText size="title" weight="heavy">Welcome back</AppText><AppText size="sm" color={colors.textSecondary} style={styles.description}>Sign in to continue to your machine dashboard.</AppText></View><View style={styles.headingIcon}><AppIcon name="login-variant" size={22} color={colors.primary}/></View></View>
           <View style={styles.fieldBlock}><AppTextInput label="Mobile number" value={mobile} onChangeText={value => {setMobile(sanitizeMobileNumberInput(value)); setErrors(old => ({...old, mobile: ''}));}} placeholder="Enter 10-digit mobile number" keyboardType="number-pad" maxLength={10} error={errors.mobile} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
           <View style={styles.fieldBlock}><AppTextInput label="GSM IMEI / Machine ID" value={gsm} onChangeText={value => {setGsm(value); setErrors(old => ({...old, gsm: ''}));}} placeholder="Enter your GSM identifier" autoCapitalize="characters" error={errors.gsm} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
-          <View style={styles.locationRow}><View style={[styles.locationDot, {backgroundColor: locationReady ? colors.success : colors.warning}]}/><AppText size="xs" color={colors.textSecondary}>{locationReady ? 'Location ready for secure sign in' : 'Preparing device location…'}</AppText></View>
+          <View style={styles.locationRow}><View style={[styles.locationDot, {backgroundColor: locationReady ? colors.success : colors.warning}]}/><AppText size="xs" color={colors.textSecondary}>{locationReady ? 'Location ready for secure sign in' : locationError ? 'Location unavailable · will retry when you continue' : 'Getting your current location…'}</AppText></View>
           {error ? <AppError message={error}/> : null}
           <AppButton title="Sign in to dashboard" loading={busy} disabled={busy} onPress={submit} icon={<AppIcon name="arrow-right-circle-outline" size={19} color={colors.white}/>} style={styles.submit}/>
           <View style={styles.dividerRow}><View style={styles.divider}/><AppText size="xs" color={colors.textMuted}>NEW TO SNR?</AppText><View style={styles.divider}/></View>
