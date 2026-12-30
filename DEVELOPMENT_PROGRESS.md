@@ -15,11 +15,13 @@ The repository did not contain a progress tracker when this work began. The base
 
 **Status: COMPLETED**
 
-- Added shared buttons, text, inputs, headers, cards, icons, loaders, modals, dividers, empty states and error display in `src/components/common/`.
+- Added shared buttons, text, inputs, headers, cards, icons, loaders, modals, dividers, empty states, error display and global toast presentation in `src/components/common/`.
+- Added `react-native-toast-message` and `react-native-responsive-screen`; responsive width/height helpers now use percentage-based sizing with safety clamps.
+- Added a common API entry point in `src/common/api/`; feature services route REST requests through it. Added reusable success/error/info toast helpers.
 - Centralized theme colors, typography and spacing. Added responsive width/height/font helpers using a documented 375 × 812 logical point reference with clamped scaling.
 - Refactored active screens to shared components and theme; added safe-area handling, keyboard avoiding behavior and Android hardware back routing.
 - Added role-aware route access for dashboard, machine details, member management, settings and profile.
-- **Testing:** lint passes with one pre-existing warning in `App copy.js`; Android debug APK built successfully. Device-size visual testing remains pending on physical/emulated small and large devices.
+- **Testing:** lint passes with one pre-existing warning in `App copy.js`; Android debug APK built successfully. Device-size visual testing remains pending on physical/emulated small and large devices. Auth screens and dashboard card hierarchy received a second visual polish pass using the Medicine Reminder app's light, card-based design direction.
 
 ## Phase 3 — Mock data and repository architecture
 
