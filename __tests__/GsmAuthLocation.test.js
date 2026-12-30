@@ -1,8 +1,6 @@
 import * as AuthService from '../src/services/AuthService';
 
-jest.mock('../src/config/appConfig', () => ({USE_MOCK_DATA: false}));
 jest.mock('../src/services/apiClient', () => ({__esModule: true, default: {request: jest.fn()}}));
-jest.mock('../src/repositories/AuthRepository', () => ({login: jest.fn(), register: jest.fn()}));
 
 import apiClient from '../src/services/apiClient';
 
