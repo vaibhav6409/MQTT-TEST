@@ -1,17 +1,16 @@
 import React, {useState} from 'react';
 import {KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View} from 'react-native';
-import {AppBrand, AppButton, AppCard, AppError, AppIcon, AppText, AppTextInput} from '../../components/common';
+import {AppButton, AppCard, AppError, AppIcon, AppText, AppTextInput} from '../../components/common';
 import AppScreen from '../../components/common/AppScreen';
-import {colors, spacing, typography} from '../../theme';
+import {colors, typography} from '../../theme';
 import {hp, wp} from '../../utils/responsive';
 import {sanitizeMobileNumberInput, validateMobileNumber} from '../../utils/mobileNumber';
 
-const LoginScreen = ({onSubmit, onRegister, busy, error, locationError, onClearError}) => {
+const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, locationError}) => {
   const [mobile, setMobile] = useState('');
   const [gsm, setGsm] = useState('');
   const [errors, setErrors] = useState({});
   const submit = () => {
-    onClearError();
     const next = {};
     const mobileResult = validateMobileNumber(mobile);
     if (!mobileResult.valid) next.mobile = mobileResult.message;
@@ -19,28 +18,39 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationError, onClearE
     setErrors(next);
     if (!Object.keys(next).length) onSubmit({mobile: mobileResult.value, gsmNumber: gsm.trim()});
   };
-  return <AppScreen><KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      <AppBrand subtitle="Securely monitor and manage your GSM machines" />
-      <AppCard style={styles.card}>
-        <View style={styles.secureRow}><View style={styles.secureIcon}><AppIcon name="shield-lock-outline" size={18} color={colors.primary}/></View><AppText size="xs" weight="bold" color={colors.primary}>SECURE MACHINE ACCESS</AppText></View>
-        <AppText size="title" weight="heavy" style={styles.title}>Welcome back</AppText>
-        <AppText size="sm" color={colors.textSecondary} style={styles.hint}>Enter your registered mobile number and GSM IMEI to continue.</AppText>
-        <AppTextInput label="Mobile number" value={mobile} onChangeText={value => {setMobile(sanitizeMobileNumberInput(value)); setErrors(old => ({...old, mobile: ''}));}} placeholder="10-digit mobile number" keyboardType="number-pad" maxLength={10} error={errors.mobile} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular} style={styles.field}/>
-        <AppTextInput label="GSM IMEI number" value={gsm} onChangeText={value => {setGsm(value); setErrors(old => ({...old, gsm: ''}));}} placeholder="Enter GSM IMEI number" autoCapitalize="characters" error={errors.gsm} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular} style={styles.field}/>
-        {locationError ? <AppError message={locationError}/> : null}
-        {error ? <AppError message={error}/> : null}
-        <AppButton title="Sign in securely" loading={busy} disabled={busy} onPress={submit} style={styles.submit}/>
-        <View style={styles.footer}><AppText size="sm" color={colors.textSecondary}>New to SNR Motor Control?</AppText><AppButton title="Create an account" variant="outline" onPress={onRegister} disabled={busy} style={styles.register}/></View>
-      </AppCard>
-      <View style={styles.footnote}><AppIcon name="map-marker-check-outline" size={15} color={colors.textMuted}/><AppText size="xs" color={colors.textMuted}>Location is used only during sign in and registration.</AppText></View>
-    </ScrollView>
-  </KeyboardAvoidingView></AppScreen>;
+  return <AppScreen style={styles.screen}>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={styles.hero}>
+          <View style={styles.heroTop}><View style={styles.brandMark}><AppIcon name="access-point-network" size={26} color={colors.white}/></View><View style={styles.brandCopy}><AppText size="lg" weight="heavy" color={colors.white}>SNR MOTOR CONTROL</AppText><AppText size="xs" color="#C8D6F2">INDUSTRIAL MONITORING</AppText></View><View style={styles.secureBadge}><AppIcon name="shield-check" size={14} color="#C8F2DC"/><AppText size="xs" color="#D8F8E7">SECURE</AppText></View></View>
+          <AppText size="display" weight="heavy" color={colors.white} style={styles.heroTitle}>Control with clarity.</AppText>
+          <AppText size="sm" color="#D4DFF2" style={styles.heroSubtitle}>Your machines, connected and monitored in one place.</AppText>
+          <View style={styles.heroRule}/>
+          <View style={styles.heroFoot}><AppIcon name="activity" size={16} color="#AFC8FF"/><AppText size="xs" color="#D4DFF2">Real-time GSM machine insights</AppText></View>
+        </View>
+        <AppCard style={styles.card} contentStyle={styles.cardContent}>
+          <View style={styles.cardHeading}><View style={styles.headingCopy}><AppText size="title" weight="heavy">Welcome back</AppText><AppText size="sm" color={colors.textSecondary} style={styles.description}>Sign in to continue to your machine dashboard.</AppText></View><View style={styles.headingIcon}><AppIcon name="login-variant" size={22} color={colors.primary}/></View></View>
+          <View style={styles.fieldBlock}><AppTextInput label="Mobile number" value={mobile} onChangeText={value => {setMobile(sanitizeMobileNumberInput(value)); setErrors(old => ({...old, mobile: ''}));}} placeholder="Enter 10-digit mobile number" keyboardType="number-pad" maxLength={10} error={errors.mobile} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
+          <View style={styles.fieldBlock}><AppTextInput label="GSM IMEI / Machine ID" value={gsm} onChangeText={value => {setGsm(value); setErrors(old => ({...old, gsm: ''}));}} placeholder="Enter your GSM identifier" autoCapitalize="characters" error={errors.gsm} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
+          <View style={styles.locationRow}><View style={[styles.locationDot, {backgroundColor: locationReady ? colors.success : colors.warning}]}/><AppText size="xs" color={colors.textSecondary}>{locationReady ? 'Location ready for secure sign in' : locationError ? 'Location unavailable · will retry when you continue' : 'Getting your current location…'}</AppText></View>
+          {error ? <AppError message={error}/> : null}
+          <AppButton title="Sign in to dashboard" loading={busy} disabled={busy} onPress={submit} icon={<AppIcon name="arrow-right-circle-outline" size={19} color={colors.white}/>} style={styles.submit}/>
+          <View style={styles.dividerRow}><View style={styles.divider}/><AppText size="xs" color={colors.textMuted}>NEW TO SNR?</AppText><View style={styles.divider}/></View>
+          <AppButton title="Create a new account" variant="outline" onPress={onRegister} disabled={busy} icon={<AppIcon name="account-plus-outline" size={18} color={colors.primary}/>} style={styles.register}/>
+        </AppCard>
+        <View style={styles.footer}><AppIcon name="lock-outline" size={14} color={colors.textMuted}/><AppText size="xs" color={colors.textMuted}>Your connection is protected. Location is used for machine session verification.</AppText></View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  </AppScreen>;
 };
 const styles = StyleSheet.create({
-  flex: {flex: 1}, content: {flexGrow: 1, justifyContent: 'center', paddingHorizontal: wp(spacing.xl), paddingVertical: hp(24)},
-  card: {borderRadius: wp(20), borderColor: colors.border, elevation: 3}, secureRow: {flexDirection: 'row', alignItems: 'center', gap: wp(8), marginBottom: hp(18)}, secureIcon: {width: wp(32), height: wp(32), borderRadius: wp(10), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center'},
-  title: {marginBottom: hp(6)}, hint: {marginBottom: hp(22), lineHeight: hp(21)}, field: {marginBottom: hp(16)},
-  submit: {marginTop: hp(8), minHeight: hp(52), borderRadius: wp(13)}, footer: {alignItems: 'center', marginTop: hp(20), gap: hp(10)}, register: {width: '100%', minHeight: hp(48), borderRadius: wp(13)}, footnote: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(6), marginTop: hp(18)},
+  screen: {backgroundColor: '#F3F6FB'}, flex: {flex: 1}, content: {flexGrow: 1, paddingHorizontal: wp(20), paddingTop: hp(18), paddingBottom: hp(26)},
+  hero: {backgroundColor: '#102B55', borderRadius: wp(22), paddingHorizontal: wp(22), paddingTop: hp(20), paddingBottom: hp(20), overflow: 'hidden', marginBottom: hp(18)},
+  heroTop: {flexDirection: 'row', alignItems: 'center'}, brandMark: {width: wp(48), height: wp(48), borderRadius: wp(15), backgroundColor: '#244A83', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#46699B'}, brandCopy: {marginLeft: wp(11), flex: 1, gap: hp(2)}, secureBadge: {flexDirection: 'row', alignItems: 'center', gap: wp(4), borderRadius: wp(20), paddingHorizontal: wp(9), paddingVertical: hp(6), backgroundColor: '#254B53'},
+  heroTitle: {marginTop: hp(24), letterSpacing: -0.7}, heroSubtitle: {marginTop: hp(5), maxWidth: wp(270)}, heroRule: {height: 1, backgroundColor: '#FFFFFF22', marginTop: hp(18), marginBottom: hp(12)}, heroFoot: {flexDirection: 'row', alignItems: 'center', gap: wp(7)},
+  card: {borderRadius: wp(20), borderColor: '#E7ECF4', backgroundColor: colors.white, shadowColor: '#102B55', shadowOpacity: 0.09, shadowRadius: wp(18), shadowOffset: {width: 0, height: hp(8)}, elevation: 5}, cardContent: {paddingHorizontal: wp(20), paddingVertical: hp(21)},
+  cardHeading: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(22)}, headingCopy: {flex: 1}, description: {marginTop: hp(5), maxWidth: wp(245)}, headingIcon: {width: wp(44), height: wp(44), borderRadius: wp(14), backgroundColor: '#EDF3FF', alignItems: 'center', justifyContent: 'center'}, fieldBlock: {marginBottom: hp(17)},
+  locationRow: {flexDirection: 'row', alignItems: 'center', gap: wp(8), marginTop: hp(1), marginBottom: hp(17)}, locationDot: {width: wp(7), height: wp(7), borderRadius: wp(4)}, submit: {minHeight: hp(54), borderRadius: wp(13), backgroundColor: '#2458B8', borderColor: '#2458B8'},
+  dividerRow: {flexDirection: 'row', alignItems: 'center', gap: wp(10), marginVertical: hp(18)}, divider: {height: 1, flex: 1, backgroundColor: colors.border}, register: {minHeight: hp(50), borderRadius: wp(13), backgroundColor: '#F8FAFF', borderColor: '#D9E4F7'}, footer: {flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: wp(6), marginTop: hp(18), paddingHorizontal: wp(8)},
 });
 export default LoginScreen;

@@ -6,15 +6,10 @@ import {hp, wp} from '../utils/responsive';
 
 const SplashScreen = ({message = 'Starting application'}) => (
   <View style={styles.container}>
-    <View style={styles.logo}><AppIcon name="access-point-network" size={42} color={colors.white}/></View>
-    <AppText size="title" weight="heavy">SNR Motor Control</AppText>
-    <AppText size="sm" color={colors.textSecondary}>Smart GSM machine monitoring</AppText>
-    <AppLoader message={message} style={styles.loader}/>
+    <View style={styles.brandRow}><View style={styles.logo}><AppIcon name="access-point-network" size={36} color={colors.white}/></View><View><AppText size="xl" weight="heavy" color={colors.white}>SNR MOTOR CONTROL</AppText><AppText size="xs" color="#C8D6F2">INDUSTRIAL MONITORING</AppText></View></View>
+    <View style={styles.center}><AppText size="display" weight="heavy" color={colors.white} style={styles.title}>Control with clarity.</AppText><AppText size="sm" color="#D4DFF2" style={styles.subtitle}>Securely connecting your machine workspace.</AppText><AppLoader message={message} style={styles.loader}/></View>
+    <View style={styles.footer}><AppIcon name="shield-check-outline" size={15} color="#AFC8FF"/><AppText size="xs" color="#D4DFF2">Secure machine access</AppText></View>
   </View>
 );
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: wp(24)},
-  logo: {width: wp(88), height: hp(88), borderRadius: wp(24), backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: hp(20)},
-  loader: {marginTop: hp(20)},
-});
+const styles = StyleSheet.create({container: {flex: 1, backgroundColor: '#102B55', paddingHorizontal: wp(25), paddingTop: hp(35), paddingBottom: hp(28)}, brandRow: {flexDirection: 'row', alignItems: 'center', gap: wp(12)}, logo: {width: wp(54), height: wp(54), borderRadius: wp(16), backgroundColor: '#244A83', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#46699B'}, center: {flex: 1, justifyContent: 'center'}, title: {letterSpacing: -0.7}, subtitle: {marginTop: hp(7)}, loader: {marginTop: hp(28)}, footer: {flexDirection: 'row', alignItems: 'center', gap: wp(7)}});
 export default SplashScreen;
