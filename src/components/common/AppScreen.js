@@ -1,6 +1,7 @@
 import React from 'react';
-import {SafeAreaView, StyleSheet, StatusBar} from 'react-native';
+import {StyleSheet, StatusBar} from 'react-native';
 import {colors} from '../../theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const AppScreen = ({children, style, statusBarStyle = 'dark-content'}) => (
   <SafeAreaView style={[styles.screen, style]}>
