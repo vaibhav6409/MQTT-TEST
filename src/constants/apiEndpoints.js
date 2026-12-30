@@ -1,15 +1,31 @@
 const encode = value => encodeURIComponent(String(value));
+
+// API_BASE_URL does not include /api. Keep the common prefix here.
 export const apiEndpoints = {
-  auth: {register: '/auth/register', login: '/auth/login', refresh: '/auth/refresh', logout: '/auth/logout', profile: '/auth/profile', addGsm: '/auth/add-gsm'},
-  users: {me: '/users/me', machines: '/users/me/machines'},
-  machines: {
-    list: '/machines',
-    byId: gsmId => `/machines/${encode(gsmId)}`,
-    faults: gsmId => `/machines/${encode(gsmId)}/faults`,
-    members: gsmId => `/machines/${encode(gsmId)}/members`,
-    mqttConnection: gsmId => `/machines/${encode(gsmId)}/mqtt-connection`,
-    mqttRefresh: gsmId => `/machines/${encode(gsmId)}/mqtt-refresh`,
-    mqttDisconnect: gsmId => `/machines/${encode(gsmId)}/mqtt-disconnect`,
+  auth: {
+    register: '/api/auth/register',
+    login: '/api/auth/login',
+    profile: '/api/auth/profile',
+    refresh: '/api/auth/refresh',
+    logout: '/api/auth/logout',
+    addGsm: '/api/auth/add-gsm',
   },
-  members: {byId: memberId => `/members/${encode(memberId)}`, getPermissions: memberId => `/members/${encode(memberId)}/permissions`, permissions: memberId => `/members/${encode(memberId)}/permissions`},
+  users: {
+    me: '/api/users/me',
+    machines: '/api/users/me/machines',
+  },
+  machines: {
+    list: '/api/machines',
+    byId: gsmId => `/api/machines/${encode(gsmId)}`,
+    faults: gsmId => `/api/machines/${encode(gsmId)}/faults`,
+    members: gsmId => `/api/machines/${encode(gsmId)}/members`,
+    mqttConnection: gsmId => `/api/machines/${encode(gsmId)}/mqtt-connection`,
+    mqttRefresh: gsmId => `/api/machines/${encode(gsmId)}/mqtt-refresh`,
+    mqttDisconnect: gsmId => `/api/machines/${encode(gsmId)}/mqtt-disconnect`,
+  },
+  members: {
+    byId: memberId => `/api/members/${encode(memberId)}`,
+    getPermissions: memberId => `/api/members/${encode(memberId)}/permissions`,
+    permissions: memberId => `/api/members/${encode(memberId)}/permissions`,
+  },
 };
