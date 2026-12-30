@@ -6,7 +6,7 @@ import {colors, typography} from '../../theme';
 import {hp, wp} from '../../utils/responsive';
 import {sanitizeMobileNumberInput, validateMobileNumber} from '../../utils/mobileNumber';
 
-const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady}) => {
+const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady, locationError}) => {
   const [mobile, setMobile] = useState('');
   const [gsm, setGsm] = useState('');
   const [errors, setErrors] = useState({});
@@ -33,7 +33,7 @@ const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady}) => {
           <AppText size="sm" color={colors.textSecondary} style={styles.description}>Enter the mobile number and GSM identifier provided with your machine.</AppText>
           <View style={styles.fieldBlock}><AppTextInput label="Mobile number" value={mobile} onChangeText={value => {setMobile(sanitizeMobileNumberInput(value)); setErrors(old => ({...old, mobile: ''}));}} placeholder="Enter 10-digit mobile number" keyboardType="number-pad" maxLength={10} error={errors.mobile} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
           <View style={styles.fieldBlock}><AppTextInput label="GSM IMEI / Machine ID" value={gsm} onChangeText={value => {setGsm(value); setErrors(old => ({...old, gsm: ''}));}} placeholder="Enter your GSM identifier" autoCapitalize="characters" error={errors.gsm} editable={!busy} fontSize={typography.fontSize.md} fontFamily={typography.fontFamily.regular}/></View>
-          <View style={styles.locationPanel}><View style={styles.locationIcon}><AppIcon name="map-marker-check-outline" size={19} color={colors.primary}/></View><View style={styles.locationCopy}><AppText size="sm" weight="semiBold">Device location</AppText><AppText size="xs" color={colors.textSecondary}>{locationReady ? 'Location is ready and will be attached securely.' : 'Getting a location fix from your device…'}</AppText></View><View style={[styles.locationStatus, {backgroundColor: locationReady ? '#E9F8EF' : '#FFF5E5'}]}><AppText size="xs" weight="bold" color={locationReady ? colors.success : colors.warning}>{locationReady ? 'READY' : 'WAIT'}</AppText></View></View>
+          <View style={styles.locationPanel}><View style={styles.locationIcon}><AppIcon name="map-marker-check-outline" size={19} color={colors.primary}/></View><View style={styles.locationCopy}><AppText size="sm" weight="semiBold">Device location</AppText><AppText size="xs" color={colors.textSecondary}>{locationReady ? 'Location is ready and will be attached securely.' : locationError ? 'Location unavailable · we will retry when you continue.' : 'Getting a location fix from your device…'}</AppText></View><View style={[styles.locationStatus, {backgroundColor: locationReady ? '#E9F8EF' : '#FFF5E5'}]}><AppText size="xs" weight="bold" color={locationReady ? colors.success : colors.warning}>{locationReady ? 'READY' : locationError ? 'RETRY' : 'WAIT'}</AppText></View></View>
           {error ? <AppError message={error}/> : null}
           <AppButton title="Create account" loading={busy} disabled={busy} onPress={submit} icon={<AppIcon name="arrow-right-circle-outline" size={19} color={colors.white}/>} style={styles.submit}/>
           <AppText size="xs" color={colors.textMuted} style={styles.privacy}>By continuing, your location is shared with the server only as part of this registration request.</AppText>
