@@ -11,6 +11,7 @@ import ProfileScreen from '../screens/Profile/ProfileScreen';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import SplashScreen from '../screens/SplashScreen';
+import AuthenticatedScreen from '../screens/AuthenticatedScreen';
 import {getRegistrationLocation, requestLocationPermission} from '../services/LocationService';
 import {showToast} from '../common/toast';
 
@@ -93,6 +94,7 @@ const AppNavigator = () => {
       ? <RegisterScreen {...shared} onBack={() => {setRoute('Login'); setAuthError('');}} onSubmit={values => authenticate('register', values)}/>
       : <LoginScreen {...shared} onRegister={() => {setRoute('Register'); setAuthError('');}} onSubmit={values => authenticate('login', values)}/>;
   }
+  if (!session.machine || !session.association || !session.user) return <AuthenticatedScreen session={session} onLogout={logout}/>;
   if (route === 'Members') return <MemberManagementScreen session={session} onBack={() => setRoute('Dashboard')}/>;
   if (route === 'Machine') return <MachineDetailsScreen session={session} onBack={() => setRoute('Dashboard')}/>;
   if (route === 'MachineSettings') return <MachineSettingsScreen session={session} onBack={() => setRoute('Dashboard')}/>;
