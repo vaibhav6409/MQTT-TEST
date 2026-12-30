@@ -31,11 +31,12 @@ const AuthScreen = ({mode, onMode, onSubmit, busy, error, clearError}) => {
       const location=await getRegistrationLocation();
       await onSubmit({mobile:validation.value,gsmNumber:gsmNumber.trim(),location});
     } catch(e) {
-      if(e?.code==='LOCATION_PERMISSION_DENIED'||e?.code==='LOCATION_SERVICES_DISABLED'||e?.code==='LOCATION_REQUIRED') clearError();
-      else throw e;
-      if(e?.code==='LOCATION_PERMISSION_DENIED'||e?.code==='LOCATION_SERVICES_DISABLED') {
-        // The shared auth error surface explains why the action could not continue.
+      const locationError = ['LOCATION_PERMISSION_DENIED','LOCATION_SERVICES_DISABLED','LOCATION_REQUIRED'].includes(e?.code);
+      if (locationError) {
+        // Bubble into the shared auth error UI; do not submit without coordinates.
+        throw e;
       }
+      throw e;
     }
   };
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.flex}>
