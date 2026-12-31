@@ -23,14 +23,14 @@ const AuthenticatedScreen = ({session, onLogout}) => (
 );
 
 const styles = StyleSheet.create({
-  screen: {flex: 1, backgroundColor: '#F3F6FB'},
-  content: {flex: 1, justifyContent: 'center', padding: wp(20)},
-  card: {borderRadius: wp(20), backgroundColor: colors.white},
+  screen: {flex: 1, backgroundColor: colors.background},
+  content: {flex: 1, justifyContent: 'center', padding: wp(12)},
+  card: {borderRadius: wp(12), backgroundColor: colors.white},
   cardContent: {padding: wp(22), alignItems: 'center'},
   icon: {width: wp(62), height: wp(62), borderRadius: wp(31), backgroundColor: '#E9F8EF', alignItems: 'center', justifyContent: 'center', marginBottom: hp(16)},
   title: {textAlign: 'center'},
   description: {textAlign: 'center', lineHeight: hp(21), marginTop: hp(9)},
-  detail: {width: '100%', padding: wp(12), borderRadius: wp(11), backgroundColor: '#F5F8FD', marginTop: hp(12)},
+  detail: {width: '100%', padding: wp(12), borderRadius: wp(11), backgroundColor: colors.surfaceMuted, marginTop: hp(12)},
   note: {textAlign: 'center', lineHeight: hp(18), marginTop: hp(16)},
   button: {width: '100%', marginTop: hp(20)},
 });
