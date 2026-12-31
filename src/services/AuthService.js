@@ -2,7 +2,9 @@ import {apiCall} from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
 import {validateMobileNumber} from '../utils/mobileNumber';
 
-// Backend currently requires Password although the app intentionally has no password field.
+// The current backend requires a password, while the app deliberately keeps
+// password entry out of the user flow. Replace this with passwordless auth
+// when the backend supports it.
 const DEFAULT_PASSWORD = 'Mqtt@123';
 
 const buildPayload = ({mobile, gsmNumber, location}) => {
@@ -30,48 +32,48 @@ const buildPayload = ({mobile, gsmNumber, location}) => {
 };
 
 const unwrap = response => {
-  if (!response?.success) {
-    throw new Error(response?.message || 'The server could not complete the request.');
-  }
+  if (!response?.success) throw new Error(response?.message || 'The server could not complete the request.');
   return response.data || {};
 };
 
-const normalizeSession = (data, previous = {}) => {
+const normalizeSession = data => {
   if (!data?.token || !data?.refreshToken) {
     throw Object.assign(new Error('The authentication response is missing token details.'), {code: 'AUTH_RESPONSE_INVALID'});
   }
   return {
     accessToken: data.token,
     refreshToken: data.refreshToken,
-    userId: data.userId || previous.userId,
-    role: data.role || previous.role,
+    userId: data.userId,
+    role: data.role,
     expiresAt: data.expiresAt,
     refreshTokenExpiresAt: data.refreshTokenExpiresAt,
   };
 };
 
 export const login = async credentials => {
+  const payload = buildPayload(credentials);
   const response = await apiCall(apiEndpoints.auth.login, {
     method: 'POST',
-    body: buildPayload(credentials),
+    body: {
+      loginIdentifier: payload.mobileNumber,
+      gsmImeiNumber: payload.gsmImeiNumber,
+      Password: payload.Password,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+      locationAccuracy: payload.locationAccuracy,
+      locationCapturedAt: payload.locationCapturedAt,
+    },
   });
   return normalizeSession(unwrap(response));
 };
 
 export const register = async credentials => {
-  const payload = buildPayload(credentials);
   const response = await apiCall(apiEndpoints.auth.register, {
     method: 'POST',
-    body: payload,
+    body: buildPayload(credentials),
   });
-  unwrap(response);
-
-  // Register returns only userId. Sign in immediately to obtain access and refresh tokens.
-  const loginResponse = await apiCall(apiEndpoints.auth.login, {
-    method: 'POST',
-    body: payload,
-  });
-  return normalizeSession(unwrap(loginResponse));
+  // Registration now returns the complete token session; no second login call.
+  return normalizeSession(unwrap(response));
 };
 
 export const refreshSession = async session => {
@@ -81,7 +83,12 @@ export const refreshSession = async session => {
     body: {refreshToken: session.refreshToken},
     skipAuth: true,
   });
-  return normalizeSession(unwrap(response), session);
+  const data = unwrap(response);
+  return {
+    ...normalizeSession(data),
+    userId: data.userId || session.userId,
+    role: data.role || session.role,
+  };
 };
 
 export default {login, register, refreshSession};
