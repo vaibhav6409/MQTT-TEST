@@ -16,7 +16,7 @@ const AppTextInput = ({label, error, style, inputStyle, accessibilityLabel, onFo
 };
 const styles = StyleSheet.create({
   wrap: {width: '100%'}, label: {marginBottom: hp(8), color: colors.text},
-  input: {minHeight: hp(52), borderWidth: 1, borderColor: colors.border, backgroundColor: '#FBFCFE', color: colors.text, borderRadius: wp(12), paddingHorizontal: wp(spacing.md), paddingVertical: hp(11), fontWeight: typography.fontWeight.regular},
+  input: {minHeight: hp(48), borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white, color: colors.text, borderRadius: wp(8), paddingHorizontal: wp(spacing.md), paddingVertical: hp(11), fontWeight: typography.fontWeight.regular},
   focused: {borderColor: colors.primary, backgroundColor: colors.white, borderWidth: 1.5}, invalid: {borderColor: colors.error, borderWidth: 1.5}, error: {marginTop: hp(5)},
 });
 export default AppTextInput;
