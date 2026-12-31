@@ -18,5 +18,5 @@ const AppButton = ({title, children, onPress, variant = 'primary', disabled = fa
     </Pressable>
   );
 };
-const styles = StyleSheet.create({button: {minHeight: hp(50), borderRadius: wp(13), borderWidth: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: wp(spacing.lg), paddingVertical: hp(9)}, content: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(8)}});
+const styles = StyleSheet.create({button: {minHeight: hp(46), borderRadius: wp(9), borderWidth: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: wp(spacing.lg), paddingVertical: hp(9)}, content: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(8)}});
 export default AppButton;
