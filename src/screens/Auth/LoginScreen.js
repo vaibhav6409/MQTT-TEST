@@ -24,6 +24,7 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, location
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
         <View style={styles.container}>
           <View style={styles.brand}>
+            <View style={styles.logo}><AppIcon name="access-point-network" size={25} color={colors.primary} /></View>
             <View style={styles.brandText}>
               <AppText size="lg" weight="heavy">SNR MOTOR CONTROL</AppText>
               <AppText size="xs" color={colors.textSecondary}>WIRELESS MOTOR MANAGEMENT</AppText>
@@ -69,18 +70,18 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, location
 };
 const styles = StyleSheet.create({
   screen: {backgroundColor: colors.background}, flex: {flex: 1},
-  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(22), paddingBottom: hp(14), justifyContent: 'flex-start'},
+  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(18), paddingBottom: hp(12), justifyContent: 'center'},
   brand: {flexDirection: 'row', alignItems: 'center', gap: wp(11)},
   logo: {width: wp(48), height: wp(48), borderRadius: wp(12), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border},
-  brandText: {gap: hp(2)}, intro: {marginTop: hp(16), marginBottom: hp(14)}, tagline: {marginTop: hp(5)},
-  card: {marginTop: hp(16),borderRadius: wp(12), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.05, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 2},
-  cardContent: {paddingHorizontal: wp(15), paddingVertical: hp(18)},
-  cardTitleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(18)},
+  brandText: {gap: hp(2)}, intro: {marginTop: hp(20), marginBottom: hp(10)}, tagline: {marginTop: hp(5)},
+  card: {marginTop: hp(8),borderRadius: wp(10), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.07, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 3},
+  cardContent: {paddingHorizontal: wp(16), paddingVertical: hp(16)},
+  cardTitleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(15)},
   cardTitleCopy: {flex: 1}, helper: {marginTop: hp(4)},
   cardIcon: {width: wp(42), height: wp(42), borderRadius: wp(10), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center'},
-  field: {marginBottom: hp(13)}, location: {flexDirection: 'row', alignItems: 'center', gap: wp(7), marginTop: hp(1), marginBottom: hp(14)},
+  field: {marginBottom: hp(11)}, location: {flexDirection: 'row', alignItems: 'center', gap: wp(7), marginTop: hp(1), marginBottom: hp(14)},
   dot: {width: wp(7), height: wp(7), borderRadius: wp(4)},
-  primaryButton: {minHeight: hp(49), borderRadius: wp(9), backgroundColor: colors.primary, borderColor: colors.primary},
+  primaryButton: {minHeight: hp(48), borderRadius: wp(8), backgroundColor: colors.primary, borderColor: colors.primary}
   bottomRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(10), marginTop: hp(14)},
   registerButton: {minHeight: hp(38), paddingVertical: hp(5), paddingHorizontal: wp(13), borderRadius: wp(8)},
   footer: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(6), marginTop: hp(12)},
