@@ -22,9 +22,9 @@ const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady, locationE
     <AppScreen style={styles.screen} statusBarStyle="dark-content">
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
         <View style={styles.container}>
-          <View style={styles.topRow}>
-            <AppButton title="Back" variant="outline" onPress={onBack} disabled={busy} icon={<AppIcon name="arrow-left" size={17} color={colors.primary} />} style={styles.back} />
-            <View style={styles.brandMini}><AppIcon name="access-point-network" size={20} color={colors.primary} /><AppText size="sm" weight="bold">SNR MOTOR CONTROL</AppText></View>
+          <View style={styles.brand}>
+            <AppText size="lg" weight="heavy">SNR MOTOR CONTROL</AppText>
+            <AppText size="xs" color={colors.textSecondary}>WIRELESS MOTOR MANAGEMENT</AppText>
           </View>
           <View style={styles.intro}>
             <AppText size="display" weight="heavy">Get connected.</AppText>
@@ -36,7 +36,6 @@ const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady, locationE
                 <AppText size="title" weight="heavy">Create account</AppText>
                 <AppText size="xs" color={colors.textSecondary} style={styles.helper}>Use your mobile number and machine ID.</AppText>
               </View>
-              <View style={styles.cardIcon}><AppIcon name="account-plus-outline" size={22} color={colors.primary} /></View>
             </View>
             <View style={styles.field}>
               <AppTextInput label="Mobile number" value={mobile} onChangeText={v => {setMobile(sanitizeMobileNumberInput(v)); setErrors(p => ({...p, mobile: ''}));}} placeholder="10-digit mobile number" keyboardType="number-pad" maxLength={10} error={errors.mobile} editable={!busy} returnKeyType="next" />
@@ -55,7 +54,11 @@ const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady, locationE
               </View>
             </View>
             {error ? <AppError message={error} /> : null}
-            <AppButton title="Create account" loading={busy} disabled={busy} onPress={submit} icon={<AppIcon name="arrow-right" size={18} color={colors.white} />} style={styles.primaryButton} />
+            <AppButton title="Create account" loading={busy} disabled={busy} onPress={submit} style={styles.primaryButton} />
+            <View style={styles.bottomRow}>
+              <AppText size="sm" color={colors.textSecondary}>Already have an account?</AppText>
+              <AppButton title="Sign in" variant="outline" onPress={onBack} disabled={busy} style={styles.loginButton} />
+            </View>
             <AppText size="xs" color={colors.textMuted} style={styles.note}>A secure session will be created after successful registration.</AppText>
           </AppCard>
           <View style={styles.footer}>
@@ -69,22 +72,19 @@ const RegisterScreen = ({onSubmit, onBack, busy, error, locationReady, locationE
 };
 const styles = StyleSheet.create({
   screen: {backgroundColor: colors.background}, flex: {flex: 1},
-  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(18), paddingBottom: hp(14), justifyContent: 'space-between'},
-  topRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
-  back: {minHeight: hp(38), paddingHorizontal: wp(12), borderRadius: wp(8)},
-  brandMini: {flexDirection: 'row', alignItems: 'center', gap: wp(7)},
-  intro: {marginTop: hp(15), marginBottom: hp(14)}, tagline: {marginTop: hp(5)},
-  card: {borderRadius: wp(12), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.05, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 2},
-  cardContent: {paddingHorizontal: wp(15), paddingVertical: hp(18)},
-  cardTitleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(18)},
-  cardTitleCopy: {flex: 1}, helper: {marginTop: hp(4)},
-  cardIcon: {width: wp(42), height: wp(42), borderRadius: wp(10), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center'},
-  field: {marginBottom: hp(13)},
-  locationPanel: {flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border, borderRadius: wp(9), padding: wp(10), gap: wp(8), marginBottom: hp(14)},
-  locationIcon: {width: wp(34), height: wp(34), borderRadius: wp(8), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center'},
+  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(18), paddingBottom: hp(14), justifyContent: 'center'},
+  brand: {gap: hp(2)}, intro: {marginTop: hp(18), marginBottom: hp(12)}, tagline: {marginTop: hp(5)},
+  card: {borderRadius: wp(18), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.05, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 2},
+  cardContent: {paddingHorizontal: wp(15), paddingVertical: hp(16)},
+  cardTitleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(14)},
+  cardTitleCopy: {flex: 1}, helper: {marginTop: hp(4)}, field: {marginBottom: hp(12)},
+  locationPanel: {flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border, borderRadius: wp(13), padding: wp(10), gap: wp(8), marginBottom: hp(14)},
+  locationIcon: {width: wp(34), height: wp(34), borderRadius: wp(10), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center'},
   locationCopy: {flex: 1, gap: hp(2)}, locationBadge: {borderRadius: wp(10), paddingHorizontal: wp(7), paddingVertical: hp(5)},
-  primaryButton: {minHeight: hp(49), borderRadius: wp(9), backgroundColor: colors.primary, borderColor: colors.primary},
-  note: {textAlign: 'center', marginTop: hp(11)},
+  primaryButton: {minHeight: hp(52), borderRadius: wp(16)},
+  bottomRow: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: wp(8), marginTop: hp(13)},
+  loginButton: {minHeight: hp(38), paddingVertical: hp(4), paddingHorizontal: wp(12), borderRadius: wp(12)},
+  note: {textAlign: 'center', marginTop: hp(10)},
   footer: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: wp(6), marginTop: hp(12)},
 });
 export default RegisterScreen;
