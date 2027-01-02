@@ -1,6 +1,7 @@
 import {apiCall} from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
 import {validateMobileNumber} from '../utils/mobileNumber';
+import {DEFAULT_PASSWORD} from './AuthService';
 const unwrap = response => {
   if (response?.success === false) throw new Error(response.message || 'Request failed.');
   return response?.data ?? response;
@@ -19,8 +20,8 @@ export const addMember = async ({gsmNumber,mobile,password,confirmPassword,canRe
   authorizeMain(actor);
   const checked = validateMobileNumber(mobile);
   if (!checked.valid) throw new Error(checked.message);
-  const body = {gsmNumber,mobileNumber:checked.value,canRead,canPublish};
-  if (password) {body.password=password; body.confirmPassword=confirmPassword;}
+  const finalPassword=password||DEFAULT_PASSWORD;
+  const body = {gsmNumber,mobileNumber:checked.value,password:finalPassword,confirmPassword:confirmPassword||finalPassword,canRead,canPublish};
   return unwrap(await apiCall(apiEndpoints.gsmUsers.add,{method:'POST',body}));
 };
 export const updateMember = async ({gsmNumber,mobileNumber,canRead,canPublish,actor}) => {
