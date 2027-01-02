@@ -87,6 +87,7 @@ const GsmSelectionScreen = ({
   return (
     <AppScreen style={styles.screen}>
         <View style={styles.hero}>
+          <View style={styles.heroMark}><AppIcon name="access-point-network" size={23} color={colors.white}/></View>
           <View style={styles.flex}>
             <AppText size="title" weight="heavy">
               Your GSM devices
@@ -291,7 +292,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     marginBottom: hp(14),
   },
-  deviceCard: { marginBottom: hp(12), borderRadius: wp(13) },
+  deviceCard: { marginBottom: hp(12), borderRadius: wp(10), backgroundColor: colors.surface },
   deviceTop: { flexDirection: 'row', alignItems: 'center', gap: wp(10) },
   deviceIcon: {
     width: wp(44),
