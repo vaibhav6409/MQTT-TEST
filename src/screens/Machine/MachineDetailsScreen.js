@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
-import {AppCard, AppEmptyState, AppError, AppHeader, AppLoader, AppText} from '../../components/common';
+import {AppCard, AppEmptyState, AppError, AppHeader, AppLoader, AppText, AppScreen} from '../../components/common';
 import {colors, spacing} from '../../theme';
 import {hp, wp} from '../../utils/responsive';
 import * as MachineService from '../../services/MachineService';
@@ -30,7 +30,7 @@ const MachineDetailsScreen = ({session, onBack}) => {
     }).finally(() => {if (active) setLoading(false);});
     return () => {active = false;};
   }, [session.machine, session.association]);
-  return <View style={styles.flex}><AppHeader title="Machine details" subtitle={session.machine.gsmNumber} onBack={onBack} /><ScrollView contentContainerStyle={styles.content}>
+  return <AppScreen style={styles.flex}><View style={styles.flex}><AppHeader title="Machine details" subtitle={session.machine.gsmNumber} onBack={onBack} /><ScrollView contentContainerStyle={styles.content}>
     {error ? <AppError message={error} /> : null}{loading ? <AppLoader message="Loading machine" /> : machine ? <>
       <AppCard style={styles.card}><AppText size="xs" weight="bold" color={colors.textSecondary}>MACHINE</AppText><AppText size="xl" weight="heavy" style={styles.machineName}>{machine.name}</AppText><AppText size="sm" color={colors.textSecondary}>{machine.gsmNumber}</AppText><View style={styles.status}><AppText size="sm" weight="bold" color={machine.status === 'ONLINE' ? colors.success : colors.warning}>{machine.status}</AppText></View></AppCard>
       {canRead(session.association) ? <>
@@ -39,7 +39,7 @@ const MachineDetailsScreen = ({session, onBack}) => {
         <AppText size="lg" weight="heavy" style={styles.heading}>Faults</AppText>{faults.length ? faults.map(fault => <AppCard key={fault.id} style={styles.faultCard}><AppText size="sm" weight="bold" color={fault.severity === 'CRITICAL' ? colors.error : colors.warning}>{fault.severity}</AppText><AppText size="md" weight="medium">{fault.message}</AppText><AppText size="xs" color={colors.textMuted}>{fault.occurredAt}</AppText></AppCard>) : <AppEmptyState title="No active faults" description="There are no active faults reported for this machine." style={styles.empty} />}
       </> : <AppEmptyState title="Read access disabled" description="Live telemetry and faults are hidden for this GSM association." />}
     </> : null}
-  </ScrollView></View>;
+  </ScrollView></View></AppScreen>;
 };
 
 const styles = StyleSheet.create({flex: {flex: 1}, content: {paddingHorizontal: wp(spacing.lg), paddingBottom: hp(28)}, card: {marginBottom: hp(18)}, machineName: {marginTop: hp(6)}, status: {alignSelf: 'flex-start', borderRadius: wp(8), paddingHorizontal: wp(10), paddingVertical: hp(6), backgroundColor: colors.successBackground, marginTop: hp(12)}, heading: {marginBottom: hp(5), marginTop: hp(8)}, dataCard: {marginBottom: hp(8)}, dataRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: wp(10)}, faultCard: {marginBottom: hp(8), gap: hp(6)}, empty: {paddingTop: hp(18)}});
