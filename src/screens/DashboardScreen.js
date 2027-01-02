@@ -27,45 +27,17 @@ const DashboardScreen = ({session, onBack, onMembers}) => {
       if (!mounted) return;
       setEvents(previous => [event, ...previous].slice(0, 20));
       if (event.kind === 'telemetry' && event.data) {
-        try {
-          const parsed = parseGsmTelemetry(event.data);
-          setTelemetry({...parsed, deviceTimestamp: parsed.receivedAt, receivedAt: event.receivedAt || new Date().toISOString()});
-        } catch (parseError) {
-          setError('Received malformed GSM telemetry.');
-        }
+        try {const parsed = parseGsmTelemetry(event.data);setTelemetry({...parsed, deviceTimestamp: parsed.receivedAt, receivedAt: event.receivedAt || new Date().toISOString()});}
+        catch (parseError) {setError('Received malformed GSM telemetry.');}
       }
       const acknowledgement = event.data?.Variables?.find?.(item => typeof item?.ClintResponse === 'string')?.ClintResponse;
       if (acknowledgement && commandPending.current) {
-        clearTimeout(acknowledgementTimer.current);
-        acknowledgementTimer.current = null;
-        commandPending.current = false;
-        setCommand(acknowledgement === 'CMD PROCESSED OK'
-          ? {busy: false, message: 'Device acknowledged the motor command. Waiting for telemetry to confirm motor status.', error: ''}
-          : {busy: false, message: '', error: 'The device returned a command response that is not a confirmed success.'});
+        clearTimeout(acknowledgementTimer.current); acknowledgementTimer.current = null; commandPending.current = false;
+        setCommand(acknowledgement === 'CMD PROCESSED OK' ? {busy:false,message:'Device acknowledged the motor command. Waiting for telemetry to confirm motor status.',error:''} : {busy:false,message:'',error:'The device returned a command response that is not a confirmed success.'});
       }
     };
-
-    MQTTService.connect({
-      gsmId: session.machine.id,
-      association: session.association,
-      onStatus: status => {
-        if (!mounted) return;
-        setConnection(status);
-        if (status === 'DISCONNECTED' && commandPending.current) {
-          clearTimeout(acknowledgementTimer.current);
-          commandPending.current = false;
-          setCommand({busy: false, message: '', error: 'MQTT disconnected before the device acknowledged the command.'});
-        }
-      },
-      onMessage,
-      onError: mqttError => mounted && setError(mqttError?.message || 'MQTT connection failed.'),
-    }).catch(mqttError => mounted && setError(mqttError.message));
-
-    return () => {
-      mounted = false;
-      clearTimeout(acknowledgementTimer.current);
-      MQTTService.disconnect(session.machine.id);
-    };
+    MQTTService.connect({gsmId:session.machine.id,association:session.association,onStatus:status=>{if(!mounted)return;setConnection(status);if(status==='DISCONNECTED'&&commandPending.current){clearTimeout(acknowledgementTimer.current);commandPending.current=false;setCommand({busy:false,message:'',error:'MQTT disconnected before the device acknowledged the command.'});}},onMessage,onError:mqttError=>mounted&&setError(mqttError?.message||'MQTT connection failed.')}).catch(mqttError=>mounted&&setError(mqttError.message));
+    return ()=>{mounted=false;clearTimeout(acknowledgementTimer.current);MQTTService.disconnect(session.machine.id);};
   }, [session.machine.id, session.association]);
 
   const activeFaults = useMemo(() => getActiveFaults(telemetry?.faultFlags), [telemetry]);
@@ -73,46 +45,52 @@ const DashboardScreen = ({session, onBack, onMembers}) => {
   const liveAllowed = canRead(session.association);
   const canSend = canCommand(session.association);
   const sendMotorCommand = async action => {
-    setConfirmationAction(null);
-    setCommand({busy: true, message: '', error: ''});
+    setConfirmationAction(null);setCommand({busy:true,message:'',error:''});
     try {
-      const payload = buildMotorCommand({action, unitId: session.machine.id, mobile: session.user.mobile});
-      const result = await MQTTService.publish({payload, association: session.association});
+      const payload = buildMotorCommand({action,unitId:session.machine.id,mobile:session.user.mobile});
+      const result = await MQTTService.publish({payload,association:session.association});
       if (result.businessAcknowledgementPending) {
-        commandPending.current = true;
-        setCommand({busy: false, message: 'Command sent; waiting for a device acknowledgement.', error: ''});
-        acknowledgementTimer.current = setTimeout(() => {
-          commandPending.current = false;
-          setCommand({busy: false, message: '', error: 'Timed out waiting for the device command acknowledgement.'});
-        }, 15000);
+        commandPending.current=true;setCommand({busy:false,message:'Command sent; waiting for a device acknowledgement.',error:''});
+        acknowledgementTimer.current=setTimeout(()=>{commandPending.current=false;setCommand({busy:false,message:'',error:'Timed out waiting for the device command acknowledgement.'});},15000);
       }
-    } catch (commandError) {
-      setCommand({busy: false, message: '', error: commandError.message});
-    }
+    } catch (commandError) {setCommand({busy:false,message:'',error:commandError.message});}
   };
-
   const faultStatus = activeFaults.length ? `Active: ${activeFaults.join(', ')}` : telemetry ? 'No active fault flags' : 'Waiting for telemetry';
 
   return <AppScreen><View style={styles.flex}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <AppHeader title="Machine dashboard" subtitle={`${session.user.mobile} · ${session.association.clientIdentity || 'Identity pending'}`} onBack={onBack} />
+      <AppHeader title="Machine dashboard" subtitle={`${session.user.mobile} · ${session.association.clientIdentity || 'Identity pending'}`} onBack={onBack}/>
       <AppCard style={styles.machineCard} contentStyle={styles.machineCardContent}>
-        <View style={styles.rowBetween}><View style={styles.flex}><AppText size="xs" color="#C7D7F4" weight="bold">ACTIVE MACHINE</AppText><AppText size="xl" weight="heavy" color={colors.white} style={styles.machineTitle}>{session.machine.gsmNumber}</AppText><AppText size="sm" color="#D4DFF2">{session.machine.name}</AppText></View><View style={[styles.statusPill, {backgroundColor: isConnected ? colors.successBackground : colors.warningBackground}]}><View style={[styles.dot, {backgroundColor: isConnected ? colors.success : colors.warning}]} /><AppText size="xs" weight="bold">{connection}</AppText></View></View>
+        <View style={styles.rowBetween}><View style={styles.flex}><AppText size="xs" color={colors.textSecondary} weight="bold">ACTIVE MACHINE</AppText><AppText size="xl" weight="heavy" color={colors.text} style={styles.machineTitle}>{session.machine.gsmNumber}</AppText><AppText size="sm" color={colors.textSecondary}>{session.machine.name}</AppText></View><View style={[styles.statusPill,{backgroundColor:isConnected?colors.successBackground:colors.warningBackground}]}><View style={[styles.dot,{backgroundColor:isConnected?colors.success:colors.warning}]}/><AppText size="xs" weight="bold" color={isConnected?colors.success:colors.warning}>{connection}</AppText></View></View>
       </AppCard>
-      {canManageMembers(session.association) ? <View style={styles.navigationActions}><AppButton title="User Management" variant="outline" onPress={onMembers} style={styles.navAction} icon={<AppIcon name="account-group-outline" color={colors.primary} size={18}/>} /></View> : null}
-      {!liveAllowed ? <AppEmptyState title="Read access disabled" description="Ask the MAIN user to enable read permission for this association." /> : <>
+      {canManageMembers(session.association)?<View style={styles.navigationActions}><AppButton title="User Management" variant="outline" onPress={onMembers} style={styles.navAction} icon={<AppIcon name="account-group-outline" color={colors.primary} size={18}/>} /></View>:null}
+      {!liveAllowed?<AppEmptyState title="Read access disabled" description="Ask the MAIN user to enable read permission for this association."/>:<>
         <View style={styles.sectionHeading}><AppText size="lg" weight="heavy">Live telemetry</AppText><AppText size="xs" weight="bold" color={colors.success}>LIVE DATA</AppText></View>
-        <View style={styles.metricGrid}>{METRICS.map(([key, label]) => <AppCard key={key} style={styles.metric}><AppText size="xs" color={colors.textSecondary}>{label}</AppText><AppText size="xl" weight="heavy">{displayValue(telemetry?.telemetry?.[key])}</AppText><AppText size="xs" weight="bold" color={colors.primary}>{key}</AppText></AppCard>)}</View>
-        <AppCard style={styles.infoCard}><AppText size="md" weight="bold">Machine status</AppText><AppText size="sm" color={colors.textSecondary}>Motor: {telemetry?.motorStatus?.state === 'ON' || telemetry?.motorStatus?.state === 'OFF' ? telemetry.motorStatus.state : 'Unknown · waiting for authoritative device status'}</AppText><AppText size="xs" color={colors.textMuted}>Last received (DT): {telemetry?.deviceTimestamp || 'Waiting for data'}</AppText><AppText size="sm" color={colors.textSecondary}>Fault status: {faultStatus}</AppText><AppText size="xs" color={colors.textMuted}>Protocol field: {telemetry ? 'FoultFlag' : 'Waiting for data'}</AppText></AppCard>
+        <View style={styles.metricGrid}>{METRICS.map(([key,label])=><AppCard key={key} style={styles.metric} contentStyle={styles.metricContent}><View style={styles.metricMark}><AppIcon name="chart-line" size={17} color={colors.primary}/></View><AppText size="xs" color={colors.textSecondary}>{label}</AppText><AppText size="xl" weight="heavy">{displayValue(telemetry?.telemetry?.[key])}</AppText><AppText size="xs" weight="bold" color={colors.primary}>{key}</AppText></AppCard>)}</View>
+        <AppCard style={styles.infoCard}><AppText size="md" weight="bold">Machine status</AppText><AppText size="sm" color={colors.textSecondary}>Motor: {telemetry?.motorStatus?.state==='ON'||telemetry?.motorStatus?.state==='OFF'?telemetry.motorStatus.state:'Unknown · waiting for authoritative device status'}</AppText><AppText size="xs" color={colors.textMuted}>Last received (DT): {telemetry?.deviceTimestamp||'Waiting for data'}</AppText><AppText size="sm" color={colors.textSecondary}>Fault status: {faultStatus}</AppText><AppText size="xs" color={colors.textMuted}>Protocol field: {telemetry?'FoultFlag':'Waiting for data'}</AppText></AppCard>
       </>}
-      {error ? <AppError message={error} /> : null}
-      <AppCard style={styles.commandCard}><AppText size="md" weight="heavy">Motor controls</AppText><AppText size="xs" color={colors.textSecondary}>Commands do not change the displayed motor status. Device telemetry remains authoritative.</AppText>{!canSend ? <AppText size="sm" color={colors.warning}>Command permission is disabled for this association.</AppText> : <View style={styles.commandButtons}><AppButton title="Motor ON" loading={command.busy} disabled={!isConnected || command.busy || commandPending.current || !GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED} onPress={() => setConfirmationAction('ON')} style={styles.commandButton} /><AppButton title="Motor OFF" variant="outline" loading={command.busy} disabled={!isConnected || command.busy || commandPending.current || !GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED} onPress={() => setConfirmationAction('OFF')} style={styles.commandButton} /></View>}{canSend && !GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED ? <AppText size="xs" color={colors.warning}>Live motor commands are disabled until firmware protocol IDs and payloads are confirmed.</AppText> : null}{canSend && !isConnected ? <AppText size="xs" color={colors.warning}>Connect to MQTT before sending a command.</AppText> : null}{command.error ? <AppError message={command.error} /> : null}{command.message ? <AppText size="sm" color={colors.textSecondary}>{command.message}</AppText> : null}</AppCard>
-      <AppModal visible={Boolean(confirmationAction)} onClose={() => setConfirmationAction(null)}><AppText size="lg" weight="bold">Confirm Motor {confirmationAction}?</AppText><AppText size="sm" color={colors.textSecondary} style={styles.confirmationCopy}>Send this command to {session.machine.gsmNumber}? The displayed motor status will only change when new device telemetry arrives.</AppText><View style={styles.confirmationActions}><AppButton title="Cancel" variant="outline" onPress={() => setConfirmationAction(null)} style={styles.confirmationButton} /><AppButton title="Confirm" onPress={() => sendMotorCommand(confirmationAction)} style={styles.confirmationButton} /></View></AppModal>
+      {error?<AppError message={error}/>:null}
+      <AppCard style={styles.commandCard}><AppText size="md" weight="heavy">Motor controls</AppText><AppText size="xs" color={colors.textSecondary}>Commands do not change the displayed motor status. Device telemetry remains authoritative.</AppText>{!canSend?<AppText size="sm" color={colors.warning}>Command permission is disabled for this association.</AppText>:<View style={styles.commandButtons}><AppButton title="Motor ON" loading={command.busy} disabled={!isConnected||command.busy||commandPending.current||!GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED} onPress={()=>setConfirmationAction('ON')} style={styles.commandButton}/><AppButton title="Motor OFF" variant="outline" loading={command.busy} disabled={!isConnected||command.busy||commandPending.current||!GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED} onPress={()=>setConfirmationAction('OFF')} style={styles.commandButton}/></View>}{canSend&&!GSM_PROTOCOL_LIVE_PUBLISH_CONFIRMED?<AppText size="xs" color={colors.warning}>Live motor commands are disabled until firmware protocol IDs and payloads are confirmed.</AppText>:null}{canSend&&!isConnected?<AppText size="xs" color={colors.warning}>Connect to MQTT before sending a command.</AppText>:null}{command.error?<AppError message={command.error}/>:null}{command.message?<AppText size="sm" color={colors.textSecondary}>{command.message}</AppText>:null}</AppCard>
+      <AppModal visible={Boolean(confirmationAction)} onClose={()=>setConfirmationAction(null)}><AppText size="lg" weight="bold">Confirm Motor {confirmationAction}?</AppText><AppText size="sm" color={colors.textSecondary} style={styles.confirmationCopy}>Send this command to {session.machine.gsmNumber}? The displayed motor status will only change when new device telemetry arrives.</AppText><View style={styles.confirmationActions}><AppButton title="Cancel" variant="outline" onPress={()=>setConfirmationAction(null)} style={styles.confirmationButton}/><AppButton title="Confirm" onPress={()=>sendMotorCommand(confirmationAction)} style={styles.confirmationButton}/></View></AppModal>
       <View style={styles.sectionHeading}><AppText size="lg" weight="heavy">Activity</AppText><AppText size="sm" color={colors.textSecondary}>{events.length} events</AppText></View>
-      {!liveAllowed ? null : events.length === 0 ? <AppEmptyState icon={<AppIcon name="access-point" size={30} color={colors.textMuted} />} title="Waiting for machine data" description="Telemetry and fault messages appear when received from the authorized MQTT topics." /> : events.map((event, index) => <AppCard key={`${event.kind}-${event.receivedAt}-${index}`} style={styles.eventCard}><View style={styles.rowBetween}><AppText size="xs" weight="heavy" color={event.kind === 'fault' ? colors.warning : colors.primary}>{event.kind.toUpperCase()}</AppText><AppText size="xs" color={colors.textMuted}>{formatTime(event.receivedAt)}</AppText></View><AppText size="sm" color={colors.textSecondary}>{event.data?.DataType || event.data?.message || 'Message received'}</AppText></AppCard>)}
+      {!liveAllowed?null:events.length===0?<AppEmptyState icon={<AppIcon name="access-point" size={30} color={colors.textMuted}/>} title="Waiting for machine data" description="Telemetry and fault messages appear when received from the authorized MQTT topics."/>:events.map((event,index)=><AppCard key={`${event.kind}-${event.receivedAt}-${index}`} style={styles.eventCard}><View style={styles.rowBetween}><AppText size="xs" weight="heavy" color={event.kind==='fault'?colors.warning:colors.primary}>{event.kind.toUpperCase()}</AppText><AppText size="xs" color={colors.textMuted}>{formatTime(event.receivedAt)}</AppText></View><AppText size="sm" color={colors.textSecondary}>{event.data?.DataType||event.data?.message||'Message received'}</AppText></AppCard>)}
     </ScrollView>
   </View></AppScreen>;
 };
-const formatTime = value => {try {return new Date(value).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});} catch (error) {return '—';}};
-const styles = StyleSheet.create({flex: {flex: 1}, content: {paddingHorizontal: wp(spacing.lg), paddingTop: hp(spacing.sm), paddingBottom: hp(36)}, machineCard: {marginBottom: hp(16), borderRadius: wp(8), borderColor: '#CFE8F8', backgroundColor: '#078FE0', shadowColor: '#078FE0', shadowOpacity: 0.14, shadowRadius: wp(14), shadowOffset: {width: 0, height: hp(6)}, elevation: 5}, machineCardContent: {paddingVertical: hp(20)}, rowBetween: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: wp(10)}, machineTitle: {marginTop: hp(4)}, statusPill: {flexDirection: 'row', borderRadius: wp(10), paddingHorizontal: wp(10), paddingVertical: hp(7), gap: wp(5), backgroundColor: '#FFFFFF'}, dot: {width: wp(8), height: wp(8), borderRadius: wp(4)}, navigationActions: {marginBottom: hp(20)}, navAction: {width: '100%', minHeight: hp(48), borderRadius: wp(8)}, sectionHeading: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: hp(10), marginTop: hp(8)}, metricGrid: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between'}, metric: {width: '48.5%', minHeight: hp(100), marginBottom: hp(10), gap: hp(5), borderRadius: wp(10)}, infoCard: {gap: hp(8), marginVertical: hp(6), borderRadius: wp(10)}, commandCard: {gap: hp(9), marginVertical: hp(12), borderRadius: wp(10)}, commandButtons: {flexDirection: 'row', gap: wp(8)}, commandButton: {flex: 1}, eventCard: {marginBottom: hp(8)}, confirmationCopy: {marginTop: hp(8), marginBottom: hp(16)}, confirmationActions: {flexDirection: 'row', gap: wp(10)}, confirmationButton: {flex: 1}});
+const formatTime = value => {try{return new Date(value).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(error){return '—';}};
+const styles = StyleSheet.create({
+  flex:{flex:1},content:{paddingHorizontal:wp(spacing.lg),paddingTop:hp(spacing.sm),paddingBottom:hp(36)},
+  machineCard:{marginBottom:hp(16),borderRadius:wp(20),borderColor:'#EEF0F2',backgroundColor:colors.surface,shadowColor:'#172B3A',shadowOpacity:0.045,shadowRadius:wp(10),shadowOffset:{width:0,height:hp(3)},elevation:2},
+  machineCardContent:{paddingVertical:hp(19),paddingHorizontal:wp(17)},rowBetween:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:wp(10)},machineTitle:{marginTop:hp(5)},
+  statusPill:{flexDirection:'row',borderRadius:wp(14),paddingHorizontal:wp(10),paddingVertical:hp(7),gap:wp(5)},dot:{width:wp(8),height:wp(8),borderRadius:wp(4)},
+  navigationActions:{marginBottom:hp(17)},navAction:{width:'100%',minHeight:hp(49),borderRadius:wp(15)},
+  sectionHeading:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',marginBottom:hp(11),marginTop:hp(9)},
+  metricGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},
+  metric:{width:'48.5%',minHeight:hp(125),marginBottom:hp(11),borderRadius:wp(19),borderColor:'#F0F1F3'},
+  metricContent:{alignItems:'flex-start',gap:hp(5),padding:wp(13)},
+  metricMark:{width:wp(32),height:wp(32),borderRadius:wp(16),backgroundColor:'#EFF9FA',alignItems:'center',justifyContent:'center',marginBottom:hp(2)},
+  infoCard:{gap:hp(8),marginVertical:hp(6),borderRadius:wp(17)},commandCard:{gap:hp(9),marginVertical:hp(12),borderRadius:wp(17)},
+  commandButtons:{flexDirection:'row',gap:wp(8)},commandButton:{flex:1},eventCard:{marginBottom:hp(9),borderRadius:wp(16)},
+  confirmationCopy:{marginTop:hp(8),marginBottom:hp(16)},confirmationActions:{flexDirection:'row',gap:wp(10)},confirmationButton:{flex:1},
+});
 export default DashboardScreen;
