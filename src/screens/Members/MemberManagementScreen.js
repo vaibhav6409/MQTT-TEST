@@ -11,6 +11,7 @@ const getMobile=item=>String(item?.mobileNumber??item?.MobileNumber??item?.mobil
 const getName=item=>String(item?.name??item?.userName??item?.user?.name??'SUB User');
 const getRead=item=>Boolean(item?.canRead??item?.CanRead??true);
 const getPublish=item=>Boolean(item?.canPublish??item?.CanPublish??false);
+const getActive=item=>Boolean(item?.isActivated??item?.IsActivated??true);
 
 const MemberManagementScreen=({session,onBack})=>{
  const gsmNumber=session.machine.gsmNumber;
@@ -27,7 +28,7 @@ const MemberManagementScreen=({session,onBack})=>{
   if(password&&password!==confirmPassword){setFormError('Password and confirm password do not match.');return;}
   if(password&&password.length<6){setFormError('Password must contain at least 6 characters.');return;}
   setBusy(true);setFormError('');setError('');
-  try{await MemberService.addMember({gsmNumber,mobile:checked.value,password:password||undefined,canRead,canPublish,actor});setShowAdd(false);resetForm();await refresh();}
+  try{await MemberService.addMember({gsmNumber,mobile:checked.value,password:password||undefined,confirmPassword:confirmPassword||undefined,canRead,canPublish,actor});setShowAdd(false);resetForm();await refresh();}
   catch(e){setFormError(e.message||'Unable to add SUB user.');}
   finally{setBusy(false);}
  };
@@ -51,9 +52,9 @@ const MemberManagementScreen=({session,onBack})=>{
    {error?<AppError message={error}/>:null}
    <AppButton title="Add SUB user" onPress={()=>{resetForm();setShowAdd(true);}} disabled={count>=4||busy} icon={<AppIcon name="account-plus-outline" color={colors.white} size={18}/>} style={styles.addButton}/>
    {loading?<AppLoader message="Loading SUB users"/>:members.length===0?<AppEmptyState icon={<AppIcon name="account-multiple-outline" size={30}/>} title="No SUB users yet" description="Add a mobile number to share access to this GSM device."/>:members.map((member,index)=>{
-    const mobileValue=getMobile(member),read=getRead(member),publish=getPublish(member);
+    const mobileValue=getMobile(member),read=getRead(member),publish=getPublish(member),active=getActive(member);
     return <AppCard key={String(member.id??member.userId??mobileValue??index)} style={styles.memberCard}>
-     <View style={styles.memberHeader}><View style={styles.avatar}><AppIcon name="account-outline" color={colors.primary} size={22}/></View><View style={styles.flex}><AppText size="md" weight="bold">{getName(member)}</AppText><AppText size="xs" color={colors.textSecondary}>{mobileValue||'Mobile unavailable'}</AppText></View><View style={styles.active}><View style={styles.activeDot}/><AppText size="xs" weight="bold" color={colors.success}>ACTIVE</AppText></View></View>
+     <View style={styles.memberHeader}><View style={styles.avatar}><AppIcon name="account-outline" color={colors.primary} size={22}/></View><View style={styles.flex}><AppText size="md" weight="bold">{getName(member)}</AppText><AppText size="xs" color={colors.textSecondary}>{mobileValue||'Mobile unavailable'}</AppText></View><View style={styles.active}><View style={[styles.activeDot,{backgroundColor:active?colors.success:colors.textMuted}]}/><AppText size="xs" weight="bold" color={active?colors.success:colors.textMuted}>{active?"ACTIVE":"INACTIVE"}</AppText></View></View>
      <View style={styles.permissionLine}><View style={styles.flex}><AppText size="sm" weight="semiBold">Read permission</AppText><AppText size="xs" color={colors.textSecondary}>View machine telemetry and status</AppText></View><AppButton title={read?'Allowed':'Blocked'} variant={read?'primary':'outline'} disabled={busy} onPress={()=>update(member,!read,publish)} style={styles.permissionButton}/></View>
      <View style={styles.permissionLine}><View style={styles.flex}><AppText size="sm" weight="semiBold">Publish permission</AppText><AppText size="xs" color={colors.textSecondary}>Send motor commands</AppText></View><AppButton title={publish?'Allowed':'Blocked'} variant={publish?'primary':'outline'} disabled={busy} onPress={()=>update(member,read,!publish)} style={styles.permissionButton}/></View>
      <AppButton title="Delete SUB user" variant="outline" onPress={()=>setPendingDelete(member)} disabled={busy} style={styles.deleteButton}/>
