@@ -20,7 +20,7 @@ import {showToast} from '../common/toast';
 const LOCATION_CACHE_AGE_MS=2*60*1000;
 const AppNavigator=()=>{
  const {session,restoring,signIn,signUp,signOut}=useAuth();
- const [route,setRoute]=useState('Login'),[activeMachine,setActiveMachine]=useState(null);
+ const [route,setRoute]=useState('Login'),[activeMachine,setActiveMachine]=useState(null),[membersReturnRoute,setMembersReturnRoute]=useState('Dashboard');
  const [authBusy,setAuthBusy]=useState(false),[authError,setAuthError]=useState('');
  const [locationReady,setLocationReady]=useState(false),[location,setLocation]=useState(null),[locationError,setLocationError]=useState('');
  useEffect(()=>{
@@ -62,14 +62,14 @@ const AppNavigator=()=>{
   return route==='Register'?<RegisterScreen {...shared} onBack={()=>{setRoute('Login');setAuthError('');}} onSubmit={values=>authenticate('register',values)}/>:<LoginScreen {...shared} onRegister={()=>{setRoute('Register');setAuthError('');}} onSubmit={values=>authenticate('login',values)}/>;
  }
  if(!activeMachine&&route==='AddGsm')return <AddGsmDeviceScreen onBack={()=>setRoute('GsmSelection')} onCreated={()=>{setRoute('GsmSelection');showToast.success('GSM device added','The device is now linked to your account.');}}/>;
- if(!activeMachine)return <GsmSelectionScreen session={session} onLogout={logout} onAddGsm={()=>setRoute('AddGsm')} onManageUsers={selection=>{setActiveMachine(selection);setRoute('Members');}} onSelect={selection=>{setActiveMachine(selection);setRoute('Dashboard');}}/>;
+ if(!activeMachine)return <GsmSelectionScreen session={session} onLogout={logout} onAddGsm={()=>setRoute('AddGsm')} onManageUsers={selection=>{setActiveMachine(selection);setMembersReturnRoute('GsmSelection');setRoute('Members');}} onSelect={selection=>{setActiveMachine(selection);setRoute('Dashboard');}}/>;
  const currentSession={...session,...activeMachine};
  if(route==='AddMember')return <AddSubUserScreen session={currentSession} onBack={()=>setRoute('Members')} onCreated={()=>{setRoute('Members');showToast.success('SUB user created','The new user can now access this GSM.');}}/>;
- if(route==='Members')return <MemberManagementScreen session={currentSession} onBack={()=>setRoute('Dashboard')} onAdd={()=>setRoute('AddMember')}/>;
+ if(route==='Members')return <MemberManagementScreen session={currentSession} onBack={()=>{if(membersReturnRoute==='GsmSelection')setActiveMachine(null);setRoute(membersReturnRoute);}} onAdd={()=>setRoute('AddMember')}/>;
  if(route==='Machine')return <MachineDetailsScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
  if(route==='MachineSettings')return <MachineSettingsScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
  if(route==='Settings')return <SettingsScreen onBack={()=>setRoute('Dashboard')} onLogout={logout}/>;
  if(route==='Profile')return <ProfileScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
- return <DashboardScreen session={currentSession} onBack={()=>{setActiveMachine(null);setRoute('GsmSelection');}} onMembers={()=>setRoute('Members')} onMachineDetails={()=>setRoute('Machine')} onMachineSettings={()=>setRoute('MachineSettings')} onProfile={()=>setRoute('Profile')} onSettings={()=>setRoute('Settings')}/>;
+ return <DashboardScreen session={currentSession} onBack={()=>{setActiveMachine(null);setRoute('GsmSelection');}} onMembers={()=>{setMembersReturnRoute('Dashboard');setRoute('Members');}} onMachineDetails={()=>setRoute('Machine')} onMachineSettings={()=>setRoute('MachineSettings')} onProfile={()=>setRoute('Profile')} onSettings={()=>setRoute('Settings')}/>;
 };
 export default AppNavigator;
