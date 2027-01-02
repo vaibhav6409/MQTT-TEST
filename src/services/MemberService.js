@@ -15,12 +15,12 @@ export const listMembers = async ({gsmNumber,actor}) => {
   if (Array.isArray(data)) return data;
   return data?.items || data?.users || data?.subUsers || [];
 };
-export const addMember = async ({gsmNumber,mobile,password,canRead=true,canPublish=false,actor}) => {
+export const addMember = async ({gsmNumber,mobile,password,confirmPassword,canRead=true,canPublish=false,actor}) => {
   authorizeMain(actor);
   const checked = validateMobileNumber(mobile);
   if (!checked.valid) throw new Error(checked.message);
   const body = {gsmNumber,mobileNumber:checked.value,canRead,canPublish};
-  if (password) {body.password=password; body.confirmPassword=password;}
+  if (password) {body.password=password; body.confirmPassword=confirmPassword;}
   return unwrap(await apiCall(apiEndpoints.gsmUsers.add,{method:'POST',body}));
 };
 export const updateMember = async ({gsmNumber,mobileNumber,canRead,canPublish,actor}) => {
