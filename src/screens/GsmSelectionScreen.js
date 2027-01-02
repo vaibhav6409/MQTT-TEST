@@ -49,6 +49,7 @@ const GsmSelectionScreen = ({session, onSelect, onLogout, onAddGsm, onManageUser
           <View style={styles.flex}><AppText size="xs" color={colors.textSecondary}>ASSIGNED DEVICES</AppText><AppText size="xl" weight="heavy" color={colors.primary}>{devices.length}</AppText></View>
           <AppIcon name="server-network" size={25} color={colors.primary}/>
         </View>
+        {isMain ? <AppButton title="Add GSM device" variant="outline" onPress={onAddGsm} icon={<AppIcon name="plus" size={18} color={colors.primary}/>} style={styles.add}/> : null}
         {error ? <AppError message={error}/> : null}
         {loading ? <AppLoader message="Loading GSM devices"/> : devices.length === 0 ? <AppEmptyState icon={<AppIcon name="access-point" size={30}/>} title="No GSM devices found" description="Add a GSM device or contact your MAIN user to get access."/> : devices.map((item,index)=>{
           const gsm = valueOf(item,['gsmNumber','gsmImeiNumber','imeiNumber','gsm','deviceNumber']);
@@ -69,7 +70,6 @@ const GsmSelectionScreen = ({session, onSelect, onLogout, onAddGsm, onManageUser
             </View> : null}
           </AppCard>;
         })}
-        {isMain ? <AppButton title="Add GSM device" variant="outline" onPress={onAddGsm} icon={<AppIcon name="plus" size={18} color={colors.primary}/>} style={styles.add}/> : null}
       </ScrollView>
       <AppAlert visible={Boolean(alert)} type={alert?.type} title={alert?.title} message={alert?.message} confirmText={alert?.confirmText} cancelText={alert?.cancelText} onConfirm={alert?.onConfirm} onCancel={()=>setAlert(null)} onDismiss={()=>setAlert(null)}/>
     </AppScreen>
@@ -79,13 +79,13 @@ const styles = StyleSheet.create({
   screen:{flex:1}, flex:{flex:1}, content:{padding:wp(spacing.lg),paddingBottom:hp(30)},
   hero:{flexDirection:'row',alignItems:'center',gap:wp(10),marginTop:hp(16),marginBottom:hp(16),paddingHorizontal:wp(spacing.lg)},
   signout:{minHeight:hp(40),borderRadius:wp(13),paddingHorizontal:wp(12)},
-  stats:{flexDirection:'row',alignItems:'center',padding:wp(15),borderRadius:wp(17),backgroundColor:colors.primarySoft,marginBottom:hp(15)},
+  stats:{flexDirection:'row',alignItems:'center',padding:wp(15),borderRadius:wp(17),backgroundColor:colors.primarySoft,marginBottom:hp(13)},
   deviceCard:{marginBottom:hp(13),borderRadius:wp(20),borderColor:'#EEF0F2',backgroundColor:colors.surface,shadowColor:'#172B3A',shadowOpacity:0.045,shadowRadius:wp(10),shadowOffset:{width:0,height:hp(3)},elevation:2},
   deviceContent:{paddingHorizontal:wp(16),paddingVertical:hp(16)},
   deviceTop:{flexDirection:'row',alignItems:'center',gap:wp(10)},deviceInfo:{flex:1,gap:hp(4)},
   status:{flexDirection:'row',alignItems:'center',gap:wp(5),marginTop:hp(3)},dot:{width:wp(7),height:wp(7),borderRadius:wp(4)},
   open:{minWidth:wp(76),minHeight:hp(42),borderRadius:wp(13)},
   cardFooter:{flexDirection:'row',alignItems:'center',gap:wp(8),borderTopWidth:1,borderTopColor:colors.border,marginTop:hp(15),paddingTop:hp(13)},
-  manage:{minHeight:hp(40),paddingHorizontal:wp(10),borderRadius:wp(12)},add:{marginTop:hp(8),borderRadius:wp(14)},
+  manage:{minHeight:hp(40),paddingHorizontal:wp(10),borderRadius:wp(12)},add:{marginBottom:hp(14),borderRadius:wp(14),minHeight:hp(49)},
 });
 export default GsmSelectionScreen;
