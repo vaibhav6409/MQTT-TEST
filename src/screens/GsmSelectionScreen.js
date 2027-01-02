@@ -16,8 +16,10 @@ const GsmSelectionScreen=({session,onSelect,onLogout})=>{
  const choose=item=>{
    const gsm=valueOf(item,['gsmNumber','gsmImeiNumber','imeiNumber','gsm','deviceNumber']);
    const id=valueOf(item,['id','gsmId','gsmMasterId'])||gsm;
-   const readValue=item?.canRead??item?.CanRead;\n   const canRead=readValue===undefined?true:Boolean(readValue);
-   const publishValue=item?.canPublish??item?.CanPublish;\n   const canPublish=publishValue===undefined?false:Boolean(publishValue);
+   const readValue=item?.canRead??item?.CanRead;
+   const canRead=readValue===undefined?true:Boolean(readValue);
+   const publishValue=item?.canPublish??item?.CanPublish;
+   const canPublish=publishValue===undefined?false:Boolean(publishValue);
    onSelect({machine:{id,gsmNumber:gsm||String(id),name:valueOf(item,['name','machineName','deviceName'])||'GSM Motor Controller'},association:{role:isMain?'MAIN':'SUB',clientIdentity:item.clientIdentity||item.identity||'',permissions:{canRead,canCommand:canPublish,canManageMembers:isMain}},user:{mobile:session.mobileNumber||session.loginIdentifier||''}});
  };
  return <AppScreen style={styles.screen}><View style={styles.flex}>
