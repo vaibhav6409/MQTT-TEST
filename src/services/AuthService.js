@@ -1,7 +1,7 @@
 import {apiCall} from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
 import {validateMobileNumber} from '../utils/mobileNumber';
-const DEFAULT_PASSWORD='Mqtt@123';
+export const DEFAULT_PASSWORD='Mqtt@123';
 const buildPayload=({mobile,gsmNumber,location})=>{
  const result=validateMobileNumber(mobile),gsm=String(gsmNumber||'').trim();
  if(!result.valid)throw new Error(result.message);
