@@ -4,6 +4,7 @@ import {useAuth} from '../hooks/useAuth';
 import * as MQTTService from '../repositories/MQTTRepository';
 import DashboardScreen from '../screens/DashboardScreen';
 import MemberManagementScreen from '../screens/Members/MemberManagementScreen';
+import AddSubUserScreen from '../screens/Members/AddSubUserScreen';
 import MachineDetailsScreen from '../screens/Machine/MachineDetailsScreen';
 import MachineSettingsScreen from '../screens/Machine/MachineSettingsScreen';
 import SettingsScreen from '../screens/Settings/SettingsScreen';
@@ -29,6 +30,7 @@ const AppNavigator=()=>{
  useEffect(()=>{
   const back=BackHandler.addEventListener('hardwareBackPress',()=>{
    if(route==='Register'){setRoute('Login');return true;}
+   if(activeMachine&&route==='AddMember'){setRoute('Members');return true;}
    if(activeMachine&&route!=='Dashboard'){setRoute('Dashboard');return true;}
    if(activeMachine&&route==='Dashboard'){setActiveMachine(null);setRoute('GsmSelection');return true;}
    return false;
@@ -59,7 +61,8 @@ const AppNavigator=()=>{
  }
  if(!activeMachine)return <GsmSelectionScreen session={session} onLogout={logout} onSelect={selection=>{setActiveMachine(selection);setRoute('Dashboard');}}/>;
  const currentSession={...session,...activeMachine};
- if(route==='Members')return <MemberManagementScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
+ if(route==='AddMember')return <AddSubUserScreen session={currentSession} onBack={()=>setRoute('Members')} onCreated={()=>{setRoute('Members');showToast.success('SUB user created','The new user can now access this GSM.');}}/>;
+ if(route==='Members')return <MemberManagementScreen session={currentSession} onBack={()=>setRoute('Dashboard')} onAdd={()=>setRoute('AddMember')}/>;
  if(route==='Machine')return <MachineDetailsScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
  if(route==='MachineSettings')return <MachineSettingsScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
  if(route==='Settings')return <SettingsScreen onBack={()=>setRoute('Dashboard')} onLogout={logout}/>;
