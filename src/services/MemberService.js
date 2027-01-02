@@ -1,40 +1,38 @@
 import {apiCall} from '../common/api';
 import {apiEndpoints} from '../constants/apiEndpoints';
-import {canManageMembers, requirePermission} from '../utils/permissions';
 import {validateMobileNumber} from '../utils/mobileNumber';
-
-const authorize = actor =>
-  requirePermission(canManageMembers(actor), 'Only the MAIN user can manage members for this GSM.');
-
-export const listMembers = ({gsmId, actor}) => {
-  authorize(actor);
-  return apiCall(apiEndpoints.machines.members(gsmId));
+const unwrap = response => {
+  if (response?.success === false) throw new Error(response.message || 'Request failed.');
+  return response?.data ?? response;
 };
-
-export const addMember = ({gsmId, mobile, actor}) => {
-  authorize(actor);
-  const result = validateMobileNumber(mobile);
-  if (!result.valid) throw new Error(result.message);
-  return apiCall(apiEndpoints.machines.members(gsmId), {
-    method: 'POST',
-    body: {mobile: result.value},
-  });
+const authorizeMain = actor => {
+  const role = String(actor?.role || '').toUpperCase();
+  if (!['MAIN','MQTT USER','MQTTUSER'].includes(role)) throw Object.assign(new Error('Only the MAIN user can manage SUB users.'),{code:'FORBIDDEN'});
 };
-
-export const updateMember = ({memberId, changes, actor}) => {
-  authorize(actor);
-  const body = {...changes};
-  if (Object.prototype.hasOwnProperty.call(body, 'mobile')) {
-    const result = validateMobileNumber(body.mobile);
-    if (!result.valid) throw new Error(result.message);
-    body.mobile = result.value;
-  }
-  return apiCall(apiEndpoints.members.byId(memberId), {method: 'PUT', body});
+export const listMembers = async ({gsmNumber,actor}) => {
+  authorizeMain(actor);
+  const data = unwrap(await apiCall(apiEndpoints.gsmUsers.list(gsmNumber)));
+  if (Array.isArray(data)) return data;
+  return data?.items || data?.users || data?.subUsers || [];
 };
-
-export const removeMember = ({memberId, actor}) => {
-  authorize(actor);
-  return apiCall(apiEndpoints.members.byId(memberId), {method: 'DELETE'});
+export const addMember = async ({gsmNumber,mobile,password,canRead=true,canPublish=false,actor}) => {
+  authorizeMain(actor);
+  const checked = validateMobileNumber(mobile);
+  if (!checked.valid) throw new Error(checked.message);
+  const body = {gsmNumber,mobileNumber:checked.value,canRead,canPublish};
+  if (password) {body.password=password; body.confirmPassword=password;}
+  return unwrap(await apiCall(apiEndpoints.gsmUsers.add,{method:'POST',body}));
 };
-
-export default {listMembers, addMember, updateMember, removeMember};
+export const updateMember = async ({gsmNumber,mobileNumber,canRead,canPublish,actor}) => {
+  authorizeMain(actor);
+  const checked = validateMobileNumber(mobileNumber);
+  if (!checked.valid) throw new Error(checked.message);
+  return unwrap(await apiCall(apiEndpoints.gsmUsers.update,{method:'PUT',body:{gsmNumber,mobileNumber:checked.value,canRead:Boolean(canRead),canPublish:Boolean(canPublish)}}));
+};
+export const removeMember = async ({gsmNumber,mobileNumber,actor}) => {
+  authorizeMain(actor);
+  const checked = validateMobileNumber(mobileNumber);
+  if (!checked.valid) throw new Error(checked.message);
+  return unwrap(await apiCall(apiEndpoints.gsmUsers.remove,{method:'DELETE',body:{gsmNumber,mobileNumber:checked.value}}));
+};
+export default {listMembers,addMember,updateMember,removeMember};
