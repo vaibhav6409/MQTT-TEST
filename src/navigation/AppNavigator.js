@@ -12,6 +12,7 @@ import ProfileScreen from '../screens/Profile/ProfileScreen';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import RegisterScreen from '../screens/Auth/RegisterScreen';
 import GsmSelectionScreen from '../screens/GsmSelectionScreen';
+import AddGsmDeviceScreen from '../screens/AddGsmDeviceScreen';
 import SplashScreen from '../screens/SplashScreen';
 import {getRegistrationLocation,requestLocationPermission} from '../services/LocationService';
 import {showToast} from '../common/toast';
@@ -29,7 +30,7 @@ const AppNavigator=()=>{
  },[]);
  useEffect(()=>{
   const back=BackHandler.addEventListener('hardwareBackPress',()=>{
-   if(route==='Register'){setRoute('Login');return true;}
+   if(route==='Register'){setRoute('Login');return true;}\n   if(route==='AddGsm'){setRoute('GsmSelection');return true;}
    if(activeMachine&&route==='AddMember'){setRoute('Members');return true;}
    if(activeMachine&&route!=='Dashboard'){setRoute('Dashboard');return true;}
    if(activeMachine&&route==='Dashboard'){setActiveMachine(null);setRoute('GsmSelection');return true;}
@@ -59,7 +60,7 @@ const AppNavigator=()=>{
   const shared={busy:authBusy,error:authError,locationError,locationReady:Boolean(location),onClearError:()=>{setAuthError('');setLocationError('');}};
   return route==='Register'?<RegisterScreen {...shared} onBack={()=>{setRoute('Login');setAuthError('');}} onSubmit={values=>authenticate('register',values)}/>:<LoginScreen {...shared} onRegister={()=>{setRoute('Register');setAuthError('');}} onSubmit={values=>authenticate('login',values)}/>;
  }
- if(!activeMachine)return <GsmSelectionScreen session={session} onLogout={logout} onSelect={selection=>{setActiveMachine(selection);setRoute('Dashboard');}}/>;
+ if(!activeMachine&&route==='AddGsm')return <AddGsmDeviceScreen onBack={()=>setRoute('GsmSelection')} onCreated={()=>{setRoute('GsmSelection');showToast.success('GSM device added','The device is now linked to your account.');}}/>;\n if(!activeMachine)return <GsmSelectionScreen session={session} onLogout={logout} onAddGsm={()=>setRoute('AddGsm')} onManageUsers={selection=>{setActiveMachine(selection);setRoute('Members');}} onSelect={selection=>{setActiveMachine(selection);setRoute('Dashboard');}}/>;
  const currentSession={...session,...activeMachine};
  if(route==='AddMember')return <AddSubUserScreen session={currentSession} onBack={()=>setRoute('Members')} onCreated={()=>{setRoute('Members');showToast.success('SUB user created','The new user can now access this GSM.');}}/>;
  if(route==='Members')return <MemberManagementScreen session={currentSession} onBack={()=>setRoute('Dashboard')} onAdd={()=>setRoute('AddMember')}/>;
