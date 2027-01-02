@@ -6,10 +6,10 @@ export {default as AppCard} from './AppCard';
 export {default as AppIcon} from './AppIcon';
 export {default as AppLoader} from './AppLoader';
 export {default as AppModal} from './AppModal';
+export {default as AppAlert} from './AppAlert';
 export {default as AppDivider} from './AppDivider';
 export {default as AppEmptyState} from './AppEmptyState';
 export {default as AppError} from './AppError';
 export {default as AppBrand} from './AppBrand';
 export {default as AppScreen} from './AppScreen';
-
 export {default as AppToast} from './AppToast';
