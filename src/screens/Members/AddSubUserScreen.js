@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 import {ScrollView,StyleSheet,View} from 'react-native';
-import {AppButton,AppCard,AppError,AppHeader,AppIcon,AppScreen,AppText,AppTextInput} from '../../components/common';
+import {AppAlert,AppButton,AppCard,AppError,AppHeader,AppIcon,AppScreen,AppText,AppTextInput} from '../../components/common';
 import {colors,spacing} from '../../theme';
 import {hp,wp} from '../../utils/responsive';
 import {sanitizeMobileNumberInput,validateMobileNumber} from '../../utils/mobileNumber';
@@ -9,12 +9,12 @@ import * as MemberService from '../../services/MemberService';
 const AddSubUserScreen=({session,onBack,onCreated})=>{
  const gsmNumber=session.machine.gsmNumber,actor={role:session.association.role};
  const [mobile,setMobile]=useState(''),[canRead,setCanRead]=useState(true),[canPublish,setCanPublish]=useState(false);
- const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(false);
  const submit=async()=>{
   const checked=validateMobileNumber(mobile);
   if(!checked.valid){setError(checked.message);return;}
   setBusy(true);setError('');
-  try{await MemberService.addMember({gsmNumber,mobile:checked.value,canRead,canPublish,actor});onCreated?.();}
+  try{await MemberService.addMember({gsmNumber,mobile:checked.value,canRead,canPublish,actor});setSuccess(true);}
   catch(e){setError(e.message||'Unable to create SUB user.');}
   finally{setBusy(false);}
  };
@@ -32,6 +32,7 @@ const AddSubUserScreen=({session,onBack,onCreated})=>{
     <AppButton title="Cancel" variant="outline" disabled={busy} onPress={onBack}/>
    </AppCard>
   </ScrollView>
+  <AppAlert visible={success} type="success" title="SUB user created" message="The new user has been added to this GSM device." confirmText="Continue" onConfirm={()=>{setSuccess(false);onCreated?.();}} onDismiss={()=>{setSuccess(false);onCreated?.();}}/>
  </AppScreen>;
 };
 const styles=StyleSheet.create({screen:{flex:1},content:{padding:wp(spacing.lg),paddingBottom:hp(32)},flex:{flex:1},intro:{flexDirection:'row',alignItems:'center',gap:wp(12),marginBottom:hp(18)},icon:{width:wp(50),height:wp(50),borderRadius:wp(14),backgroundColor:colors.primarySoft,alignItems:'center',justifyContent:'center'},card:{gap:hp(14)},passwordNote:{flexDirection:'row',alignItems:'center',gap:wp(10),padding:wp(12),borderRadius:wp(10),backgroundColor:colors.surfaceMuted,borderWidth:1,borderColor:colors.border},permission:{flexDirection:'row',alignItems:'center',gap:wp(10),borderTopWidth:1,borderTopColor:colors.border,paddingTop:hp(13)},toggle:{minWidth:wp(94)},submit:{marginTop:hp(8)}});
