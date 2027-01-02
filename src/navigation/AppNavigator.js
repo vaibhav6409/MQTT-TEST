@@ -32,7 +32,8 @@ const AppNavigator=()=>{
   const back=BackHandler.addEventListener('hardwareBackPress',()=>{
    if(route==='Register'){setRoute('Login');return true;}
    if(route==='AddGsm'){setRoute('GsmSelection');return true;}
-   if(activeMachine&&route==='AddMember'){setRoute('Members');return true;}\n   if(activeMachine&&route==='Members'&&membersReturnRoute==='GsmSelection'){setActiveMachine(null);setRoute('GsmSelection');return true;}
+   if(activeMachine&&route==='AddMember'){setRoute('Members');return true;}
+   if(activeMachine&&route==='Members'&&membersReturnRoute==='GsmSelection'){setActiveMachine(null);setRoute('GsmSelection');return true;}
    if(activeMachine&&route!=='Dashboard'){setRoute('Dashboard');return true;}
    if(activeMachine&&route==='Dashboard'){setActiveMachine(null);setRoute('GsmSelection');return true;}
    return false;
