@@ -24,7 +24,6 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, location
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}>
         <View style={styles.container}>
           <View style={styles.brand}>
-            <View style={styles.logo}><AppIcon name="access-point-network" size={26} color={colors.primary} /></View>
             <View style={styles.brandText}>
               <AppText size="lg" weight="heavy">SNR MOTOR CONTROL</AppText>
               <AppText size="xs" color={colors.textSecondary}>WIRELESS MOTOR MANAGEMENT</AppText>
@@ -70,11 +69,11 @@ const LoginScreen = ({onSubmit, onRegister, busy, error, locationReady, location
 };
 const styles = StyleSheet.create({
   screen: {backgroundColor: colors.background}, flex: {flex: 1},
-  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(22), paddingBottom: hp(14), justifyContent: 'space-between'},
+  container: {flex: 1, paddingHorizontal: wp(18), paddingTop: hp(22), paddingBottom: hp(14), justifyContent: 'flex-start'},
   brand: {flexDirection: 'row', alignItems: 'center', gap: wp(11)},
   logo: {width: wp(48), height: wp(48), borderRadius: wp(12), backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border},
   brandText: {gap: hp(2)}, intro: {marginTop: hp(16), marginBottom: hp(14)}, tagline: {marginTop: hp(5)},
-  card: {borderRadius: wp(12), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.05, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 2},
+  card: {marginTop: hp(16),borderRadius: wp(12), borderColor: colors.border, backgroundColor: colors.surface, shadowColor: '#172B3A', shadowOpacity: 0.05, shadowRadius: wp(12), shadowOffset: {width: 0, height: hp(4)}, elevation: 2},
   cardContent: {paddingHorizontal: wp(15), paddingVertical: hp(18)},
   cardTitleRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: hp(18)},
   cardTitleCopy: {flex: 1}, helper: {marginTop: hp(4)},

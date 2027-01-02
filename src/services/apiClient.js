@@ -32,6 +32,7 @@ export const createApiClient = ({baseUrl = API_BASE_URL, getToken = async () => 
     if (signal?.aborted) controller.abort();
     else signal?.addEventListener('abort', abortRequest, {once: true});
     const requestId = `mobile-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    console.log(`URL:::::::${baseUrl}${path}${JSON.stringify(body)}`);
     try {
       const token = skipAuth ? null : await getToken();
       const response = await fetchImpl(`${baseUrl}${path}`, {
@@ -47,6 +48,7 @@ export const createApiClient = ({baseUrl = API_BASE_URL, getToken = async () => 
         signal: controller.signal,
       });
       const data = await response.json().catch(() => null);
+      console.log("data::::::",data);
       if (!response.ok) {
         if (response.status === 401) await (onUnauthorized || unauthorizedHandler)?.();
         throw new ApiError(response.status, data?.code || 'HTTP_ERROR', data?.message || statusMessages[response.status] || 'The request failed.', data);

@@ -10,7 +10,7 @@ const AddGsmDeviceScreen=({onBack,onCreated})=>{
  return <AppScreen style={styles.screen}>
   <AppHeader title="Add GSM device" subtitle="Link a motor controller" onBack={onBack}/>
   <View style={styles.content}>
-   <View style={styles.intro}><View style={styles.icon}><AppIcon name="access-point-network" size={26} color={colors.primary}/></View><AppText size="title" weight="heavy">Connect a GSM device</AppText><AppText size="sm" color={colors.textSecondary}>Enter the GSM number provided with your motor controller.</AppText></View>
+   <View style={styles.intro}><AppText size="title" weight="heavy">Connect a GSM device</AppText><AppText size="sm" color={colors.textSecondary}>Enter the GSM number provided with your motor controller.</AppText></View>
    <AppCard style={styles.card}>
     <AppTextInput label="GSM number" value={gsmNumber} onChangeText={v=>{setGsmNumber(v);setError('');}} placeholder="e.g. gsm1004" autoCapitalize="characters" editable={!busy}/>
     {error?<AppError message={error}/>:null}
