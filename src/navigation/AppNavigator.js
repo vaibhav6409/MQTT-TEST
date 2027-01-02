@@ -67,6 +67,6 @@ const AppNavigator=()=>{
  if(route==='MachineSettings')return <MachineSettingsScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
  if(route==='Settings')return <SettingsScreen onBack={()=>setRoute('Dashboard')} onLogout={logout}/>;
  if(route==='Profile')return <ProfileScreen session={currentSession} onBack={()=>setRoute('Dashboard')}/>;
- return <DashboardScreen session={currentSession} onLogout={logout} onMembers={()=>setRoute('Members')} onMachineDetails={()=>setRoute('Machine')} onMachineSettings={()=>setRoute('MachineSettings')} onProfile={()=>setRoute('Profile')} onSettings={()=>setRoute('Settings')}/>;
+ return <DashboardScreen session={currentSession} onBack={()=>{setActiveMachine(null);setRoute('GsmSelection');}} onMembers={()=>setRoute('Members')} onMachineDetails={()=>setRoute('Machine')} onMachineSettings={()=>setRoute('MachineSettings')} onProfile={()=>setRoute('Profile')} onSettings={()=>setRoute('Settings')}/>;
 };
 export default AppNavigator;
