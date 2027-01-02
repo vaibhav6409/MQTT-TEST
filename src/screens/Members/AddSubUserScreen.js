@@ -21,7 +21,7 @@ const AddSubUserScreen=({session,onBack,onCreated})=>{
  return <AppScreen style={styles.screen}>
   <AppHeader title="Add SUB user" subtitle={gsmNumber} onBack={onBack}/>
   <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-   <View style={styles.intro}><View style={styles.icon}><AppIcon name="account-plus-outline" size={25} color={colors.primary}/></View><View style={styles.flex}><AppText size="title" weight="heavy">Create new access</AppText><AppText size="sm" color={colors.textSecondary}>Add a mobile number and choose its permissions for this GSM.</AppText></View></View>
+   <View style={styles.intro}><View style={styles.flex}><AppText size="title" weight="heavy">Create new access</AppText><AppText size="sm" color={colors.textSecondary}>Add a mobile number and choose its permissions for this GSM.</AppText></View></View>
    <AppCard style={styles.card}>
     <AppTextInput label="Mobile number" value={mobile} onChangeText={v=>{setMobile(sanitizeMobileNumberInput(v));setError('');}} keyboardType="number-pad" maxLength={10} placeholder="10-digit mobile number" editable={!busy}/>
     <View style={styles.passwordNote}><AppIcon name="lock-check-outline" size={19} color={colors.success}/><View style={styles.flex}><AppText size="sm" weight="semiBold">Default password will be assigned</AppText><AppText size="xs" color={colors.textSecondary}>The same default password used during MAIN user login and registration will be sent automatically.</AppText></View></View>
@@ -35,5 +35,5 @@ const AddSubUserScreen=({session,onBack,onCreated})=>{
   <AppAlert visible={success} type="success" title="SUB user created" message="The new user has been added to this GSM device." confirmText="Continue" onConfirm={()=>{setSuccess(false);onCreated?.();}} onDismiss={()=>{setSuccess(false);onCreated?.();}}/>
  </AppScreen>;
 };
-const styles=StyleSheet.create({screen:{flex:1},content:{padding:wp(spacing.lg),paddingBottom:hp(32)},flex:{flex:1},intro:{flexDirection:'row',alignItems:'center',gap:wp(12),marginBottom:hp(18)},icon:{width:wp(50),height:wp(50),borderRadius:wp(14),backgroundColor:colors.primarySoft,alignItems:'center',justifyContent:'center'},card:{gap:hp(14)},passwordNote:{flexDirection:'row',alignItems:'center',gap:wp(10),padding:wp(12),borderRadius:wp(10),backgroundColor:colors.surfaceMuted,borderWidth:1,borderColor:colors.border},permission:{flexDirection:'row',alignItems:'center',gap:wp(10),borderTopWidth:1,borderTopColor:colors.border,paddingTop:hp(13)},toggle:{minWidth:wp(94)},submit:{marginTop:hp(8)}});
+const styles=StyleSheet.create({screen:{flex:1},content:{padding:wp(spacing.lg),paddingBottom:hp(32)},flex:{flex:1},intro:{marginBottom:hp(18)},card:{gap:hp(14)},passwordNote:{flexDirection:'row',alignItems:'center',gap:wp(10),padding:wp(12),borderRadius:wp(10),backgroundColor:colors.surfaceMuted,borderWidth:1,borderColor:colors.border},permission:{flexDirection:'row',alignItems:'center',gap:wp(10),borderTopWidth:1,borderTopColor:colors.border,paddingTop:hp(13)},toggle:{minWidth:wp(94)},submit:{marginTop:hp(8)}});
 export default AddSubUserScreen;
